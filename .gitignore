@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.tools/
+.deploy-public/
+__pycache__/
+_site/
+*.tsbuildinfo

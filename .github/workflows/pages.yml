@@ -1,0 +1,61 @@
+﻿name: Deploy ScentCuration and ChristmasFairy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ChristmasFairy/package-lock.json
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Build ChristmasFairy
+        working-directory: ChristmasFairy
+        run: |
+          npm ci
+          mkdir -p .deploy-public/layers
+          cp dist/layers/*.png .deploy-public/layers/
+          VITE_BASE_PATH=/2eum/ChristmasFairy/ VITE_PUBLIC_DIR=.deploy-public npm run build
+      - name: Assemble Pages site
+        run: |
+          mkdir -p _site/ChristmasFairy _site/ScentCuration/src/data _site/ScentCuration/public/perfumes
+          cp -R ChristmasFairy/dist/. _site/ChristmasFairy/
+          cp ScentCuration/index.html _site/ScentCuration/index.html
+          cp ScentCuration/src/data/fragranceQuizContent.js _site/ScentCuration/src/data/
+          cp ScentCuration/public/perfumes/*.jpg _site/ScentCuration/public/perfumes/
+          touch _site/.nojekyll
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2eum · Fragrance & Christmas</title>
+          <style>body{margin:0;background:#f4f2ed;color:#292b29;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center}.wrap{width:min(720px,calc(100% - 48px));padding:48px 0}p{letter-spacing:.14em;font-size:12px;color:#758f88}h1{font:500 clamp(34px,7vw,58px)/1.1 Georgia,serif;margin:20px 0 42px}.links{display:grid;gap:12px}a{color:inherit;text-decoration:none;border:1px solid #d6d4ce;padding:22px;font-size:18px;background:#faf9f6}a:hover{border-color:#afbed3}</style>
+          <main class="wrap"><p>2EUM · SCENT & STORY</p><h1>Choose your experience.</h1><nav class="links"><a href="./ScentCuration/">ScentCuration <span>→</span></a><a href="./ChristmasFairy/">ChristmasFairy <span>→</span></a></nav></main></html>
+          EOF
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eae898">
+    <title>크리스마스 요정 - 권한솔</title>
+    <meta property="og:title" content="크리스마스 요정 - 권한솔">
+    <link rel="stylesheet" href="./style.css?v=blink-default-1">
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="art" aria-label="눈 내리는 겨울 미디어아트"></canvas>
+      <video id="camera" autoplay playsinline muted></video>
+      <div id="status" role="status" aria-live="polite" data-state="loading">전시 화면을 준비하는 중…</div>
+      <button id="settings" aria-label="전시 설정 열기">＋</button>
+      <button id="fullscreen" aria-label="전체 화면" title="전체 화면">⛶</button>
+      <aside id="panel" hidden>
+        <header><b>전시 설정</b><button id="close">닫기</button></header>
+        <video id="preview" autoplay muted playsinline></video>
+        <label><span>깜빡임 민감도</span><input id="threshold" type="range" min="0.2" max="0.8" step="0.01" value="0.48"><output data-value-for="threshold">48%</output></label>
+        <label><span>눈 감고 뜨는 속도</span><input id="blinkDuration" type="range" min="0.15" max="1" step="0.05" value="0.25"><output data-value-for="blinkDuration">0.25 s</output></label>
+        <label><span>눈송이 크기</span><input id="snowSize" type="range" min="0.5" max="2.5" step="0.05" value="1"><output data-value-for="snowSize">1.00×</output></label>
+        <label><span>눈송이 수량</span><input id="snow" type="range" min="0" max="140" value="55"><output data-value-for="snow">55</output></label>
+        <label><span>흔들림 강도</span><input id="sway" type="range" min="0" max="2" step="0.1" value="1"><output data-value-for="sway">1.0×</output></label>
+        <div class="buttons">
+          <button data-demo="rudolph">루돌프 깜빡임 테스트</button>
+          <button data-demo="cat">고양이 깜빡임 테스트</button>
+        </div>
+        <button id="auto">자발적 깜빡임: 켬</button>
+        <p class="hint">H 키를 눌러 설정 패널을 열거나 닫을 수 있어요.</p>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.js?v=blink-default-1"></script>
+  </body>
+</html>
