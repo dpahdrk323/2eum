@@ -1,9 +1,9 @@
-import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/vision_bundle.mjs';
-
 const canvas = document.querySelector('#art');
 const ctx = canvas.getContext('2d');
 const video = document.querySelector('#camera');
 const preview = document.querySelector('#preview');
+const previewOverlay = document.querySelector('#previewOverlay');
+const previewCtx = previewOverlay.getContext('2d');
 const status = document.querySelector('#status');
 const names = [
   'bg_extended', 'cat_body', 'cat_head', 'cat_hat',
@@ -21,14 +21,18 @@ let height = 1868;
 let landmarker = null;
 let threshold = 0.48;
 let autoBlink = true;
+let cameraEnabled = true;
+let trackingOverlayEnabled = true;
+let cameraSessionId = 0;
+let trackFrameId = 0;
+let ambientPhase = 0;
+let ambientFreq = 0.2;
+let ambientAmp = 0.12;
 let lastDetection = 0;
 let previousFrameTime = 0;
 let frameDelta = 1 / 60;
 let backgroundWidth = 0;
 let backgroundHeight = 0;
-
-// Camera startup must not wait for the large illustration layers to finish loading.
-startCamera();
 
 function loadImage(name) {
   const tryPath = (path) => new Promise((resolve) => {
@@ -42,20 +46,12 @@ function loadImage(name) {
   ));
 }
 
-await Promise.all(names.map(async (name) => { images[name] = await loadImage(name); }));
-const missingLayers = names.filter((name) => !images[name]);
-if (missingLayers.length) {
-  console.error('레이어 파일을 읽지 못했습니다:', missingLayers);
-  status.textContent = `레이어 파일을 찾지 못했습니다 · ${missingLayers.join(', ')}`;
-  status.dataset.state = 'error';
-}
-if (images.cat_body) {
-  width = images.cat_body.naturalWidth;
-  height = images.cat_body.naturalHeight;
-}
-for (const name of ['cat_eyes_open', 'cat_eyes_half', 'cat_eyes_closed', 'reindeer_eyes_open', 'reindeer_eyes_half', 'reindeer_eyes_closed']) {
-  const source = images[name];
-  if (!source) continue;
+const eyeLayerNames = new Set([
+  'cat_eyes_open', 'cat_eyes_half', 'cat_eyes_closed',
+  'reindeer_eyes_open', 'reindeer_eyes_half', 'reindeer_eyes_closed',
+]);
+
+function applyEyeTexture(source) {
   const textured = document.createElement('canvas');
   textured.width = source.naturalWidth;
   textured.height = source.naturalHeight;
@@ -73,8 +69,27 @@ for (const name of ['cat_eyes_open', 'cat_eyes_half', 'cat_eyes_closed', 'reinde
     }
   }
   eyeContext.putImageData(imageData, 0, 0);
-  images[name] = textured;
+  return textured;
 }
+
+// Load illustration layers asynchronously so the stage, snow, and idle sway
+// appear immediately even if camera or MediaPipe CDN is unavailable or slow.
+Promise.all(names.map(async (name) => {
+  const image = await loadImage(name);
+  if (!image) return;
+  if (name === 'cat_body') {
+    width = image.naturalWidth;
+    height = image.naturalHeight;
+  }
+  images[name] = eyeLayerNames.has(name) ? applyEyeTexture(image) : image;
+})).then(() => {
+  const missingLayers = names.filter((name) => !images[name]);
+  if (missingLayers.length) {
+    console.error('레이어 파일을 읽지 못했습니다:', missingLayers);
+    status.textContent = `레이어 파일을 찾지 못했습니다 · ${missingLayers.join(', ')}`;
+    status.dataset.state = 'error';
+  }
+});
 
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -176,6 +191,7 @@ function drawBlink(actor) {
 function render(time) {
   frameDelta = previousFrameTime ? Math.min((time - previousFrameTime) / 1000, 0.05) : 1 / 60;
   previousFrameTime = time;
+  ambientPhase += frameDelta * ambientFreq * Math.PI * 2;
   const scale = Math.min(canvas.width / width, canvas.height / height);
   const ox = (canvas.width - width * scale) / 2;
   const oy = (canvas.height - height * scale) / 2;
@@ -239,13 +255,43 @@ function render(time) {
   requestAnimationFrame(render);
 }
 
+const DEG_TO_RAD = Math.PI / 180;
+const AMBIENT_WAVE = (t, freqA, phaseA, freqB, phaseB) => (
+  0.7 * Math.sin(t * freqA + phaseA) + 0.3 * Math.sin(t * freqB + phaseB)
+);
+
+function getAmbientOffsets(actorName) {
+  if (ambientAmp <= 0) {
+    return { bodyAngle: 0, headAngle: 0, trimAngle: 0, scarfAngle: 0, scarfShift: 0 };
+  }
+  const phase = ambientPhase;
+  // LFO-controlled baseline sway scaled relative to the face-tracking limits.
+  if (actorName === 'cat') {
+    return {
+      bodyAngle: AMBIENT_WAVE(phase, 0.85, 0.4, 1.45, 1.9) * (3 * DEG_TO_RAD * ambientAmp),
+      headAngle: AMBIENT_WAVE(phase, 1.05, 1.5, 1.7, 0.2) * (3 * DEG_TO_RAD * ambientAmp),
+      trimAngle: AMBIENT_WAVE(phase, 1.25, 2.6, 1.95, 1.1) * (2.2 * DEG_TO_RAD * ambientAmp),
+      scarfAngle: 0,
+      scarfShift: 0,
+    };
+  }
+  return {
+    bodyAngle: AMBIENT_WAVE(phase, 0.78, 2.1, 1.35, 0.6) * (3 * DEG_TO_RAD * ambientAmp),
+    headAngle: AMBIENT_WAVE(phase, 0.98, 3.4, 1.6, 2.3) * (3 * DEG_TO_RAD * ambientAmp),
+    trimAngle: AMBIENT_WAVE(phase, 1.2, 4.1, 1.9, 0.5) * (1.7 * DEG_TO_RAD * ambientAmp),
+    scarfAngle: AMBIENT_WAVE(phase, 1.15, 0.9, 1.85, 2.8) * (3.5 * DEG_TO_RAD * ambientAmp),
+    scarfShift: AMBIENT_WAVE(phase, 1.15, 0.9, 1.85, 2.8) * (4 * ambientAmp),
+  };
+}
+
 function drawActor(actorName, time) {
   const actor = actors[actorName];
-  actor.bodyAngle += (actor.targetBodyAngle - actor.bodyAngle) * 0.1;
-  actor.headAngle += (actor.targetHeadAngle - actor.headAngle) * 0.08;
-  const trimLimit = (actorName === 'cat' ? 2.2 : 1.7) * Math.PI / 180;
+  const ambient = getAmbientOffsets(actorName);
+  actor.bodyAngle += ((actor.targetBodyAngle + ambient.bodyAngle) - actor.bodyAngle) * 0.1;
+  actor.headAngle += ((actor.targetHeadAngle + ambient.headAngle) - actor.headAngle) * 0.08;
+  const trimLimit = (actorName === 'cat' ? 2.2 : 1.7) * DEG_TO_RAD;
   const trimResponse = actorName === 'cat' ? 0.7 : 0.65;
-  const trim = spring(actor.trimAngle, actor.trimVelocity, actor.headAngle * trimResponse, frameDelta, 42, 8, -trimLimit, trimLimit);
+  const trim = spring(actor.trimAngle, actor.trimVelocity, actor.headAngle * trimResponse + ambient.trimAngle, frameDelta, 42, 8, -trimLimit, trimLimit);
   actor.trimAngle = trim.position;
   actor.trimVelocity = trim.velocity;
   const pivot = actorName === 'cat' ? { x: 1120, y: 1280 } : { x: 420, y: 1280 };
@@ -261,10 +307,10 @@ function drawActor(actorName, time) {
     drawBlink('cat', time);
     });
   } else {
-    const scarf = spring(actor.scarfAngle, actor.scarfVelocity, actor.targetScarfAngle, frameDelta, 44, 10, -3.5 * Math.PI / 180, 3.5 * Math.PI / 180);
+    const scarf = spring(actor.scarfAngle, actor.scarfVelocity, actor.targetScarfAngle + ambient.scarfAngle, frameDelta, 44, 10, -3.5 * DEG_TO_RAD, 3.5 * DEG_TO_RAD);
     actor.scarfAngle = scarf.position;
     actor.scarfVelocity = scarf.velocity;
-    const scarfShift = spring(actor.scarfShift, actor.scarfShiftVelocity, actor.targetScarfShift, frameDelta, 40, 10, -4, 4);
+    const scarfShift = spring(actor.scarfShift, actor.scarfShiftVelocity, actor.targetScarfShift + ambient.scarfShift, frameDelta, 40, 10, -4, 4);
     actor.scarfShift = scarfShift.position;
     actor.scarfShiftVelocity = scarfShift.velocity;
     drawImage('reindeer_body');
@@ -328,6 +374,8 @@ const settingFormatters = {
   snowSize: (value) => `${value.toFixed(2)}×`,
   snow: (value) => `${Math.round(value)}`,
   sway: (value) => `${value.toFixed(1)}×`,
+  ambientFreq: (value) => `${value.toFixed(2)} Hz`,
+  ambientAmp: (value) => `${Math.round(value)}%`,
 };
 for (const [id, format] of Object.entries(settingFormatters)) {
   const input = document.getElementById(id);
@@ -337,6 +385,30 @@ for (const [id, format] of Object.entries(settingFormatters)) {
   update();
 }
 document.querySelector('#threshold').oninput = (event) => { threshold = Number(event.target.value); };
+document.querySelector('#ambientFreq').oninput = (event) => { ambientFreq = Number(event.target.value); };
+document.querySelector('#ambientAmp').oninput = (event) => { ambientAmp = Number(event.target.value) / 100; };
+const cameraToggleButton = document.querySelector('#cameraToggle');
+const trackingOverlayButton = document.querySelector('#trackingOverlayToggle');
+function updateCameraButton() {
+  cameraToggleButton.textContent = `카메라: ${cameraEnabled ? '켬' : '끔'}`;
+}
+function updateTrackingOverlayButton() {
+  trackingOverlayButton.textContent = `트래킹 표시: ${trackingOverlayEnabled ? '켬' : '끔'}`;
+}
+function clearPreviewOverlay() {
+  if (previewOverlay.width && previewOverlay.height) {
+    previewCtx.clearRect(0, 0, previewOverlay.width, previewOverlay.height);
+  }
+}
+cameraToggleButton.onclick = () => {
+  if (cameraEnabled) stopCamera();
+  else startCamera();
+};
+trackingOverlayButton.onclick = () => {
+  trackingOverlayEnabled = !trackingOverlayEnabled;
+  updateTrackingOverlayButton();
+  if (!trackingOverlayEnabled) clearPreviewOverlay();
+};
 document.querySelector('#auto').onclick = (event) => {
   autoBlink = !autoBlink;
   event.currentTarget.textContent = `자발적 깜빡임: ${autoBlink ? '켬' : '끔'}`;
@@ -348,6 +420,44 @@ document.querySelectorAll('[data-demo]').forEach((button) => button.addEventList
   const duration = Number(document.querySelector('#blinkDuration').value);
   setTimeout(() => { actor.demo = 0; actor.target = 0; }, duration * 2000);
 }));
+
+function resetTrackingTargets() {
+  for (const actor of Object.values(actors)) {
+    actor.trackingBlink = false;
+    actor.target = 0;
+    actor.targetBodyAngle = 0;
+    actor.targetHeadAngle = 0;
+    actor.targetScarfAngle = 0;
+    actor.targetScarfShift = 0;
+  }
+}
+
+function stopCameraStream() {
+  for (const element of [video, preview]) {
+    const stream = element.srcObject;
+    if (stream && typeof stream.getTracks === 'function') {
+      stream.getTracks().forEach((trackItem) => trackItem.stop());
+    }
+    element.srcObject = null;
+  }
+}
+
+function stopCamera({ updateStatus = true } = {}) {
+  cameraEnabled = false;
+  cameraSessionId += 1;
+  if (trackFrameId) {
+    cancelAnimationFrame(trackFrameId);
+    trackFrameId = 0;
+  }
+  stopCameraStream();
+  clearPreviewOverlay();
+  resetTrackingTargets();
+  updateCameraButton();
+  if (updateStatus) {
+    status.textContent = '카메라 꺼짐 · 자발적 움직임으로 실행 중';
+    status.dataset.state = 'loading';
+  }
+}
 
 function readableCameraError(error) {
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -366,7 +476,12 @@ function readableCameraError(error) {
 }
 
 async function startCamera() {
+  const sessionId = ++cameraSessionId;
+  cameraEnabled = true;
+  updateCameraButton();
   if (!navigator.mediaDevices?.getUserMedia) {
+    cameraEnabled = false;
+    updateCameraButton();
     status.textContent = readableCameraError();
     status.dataset.state = 'error';
     return;
@@ -377,38 +492,185 @@ async function startCamera() {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: 640, height: 480 }, audio: false,
     });
+    if (sessionId !== cameraSessionId || !cameraEnabled) {
+      stream.getTracks().forEach((trackItem) => trackItem.stop());
+      return;
+    }
     video.srcObject = stream;
     preview.srcObject = stream;
     await video.play();
+    if (sessionId !== cameraSessionId || !cameraEnabled) {
+      stopCameraStream();
+      return;
+    }
     status.textContent = '카메라 연결됨 · 관람객의 얼굴을 찾는 중';
     status.dataset.state = 'connected';
-    const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm');
-    landmarker = await FaceLandmarker.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-        delegate: 'GPU',
-      },
-      runningMode: 'VIDEO', numFaces: 8, outputFaceBlendshapes: true,
-    });
+    if (!landmarker) {
+      const mediapipeBase = new URL('vendor/mediapipe/', document.baseURI).href;
+      const { FaceLandmarker, FilesetResolver } = await import(/* @vite-ignore */ `${mediapipeBase}vision_bundle.mjs`);
+      const vision = await FilesetResolver.forVisionTasks(`${mediapipeBase}wasm`);
+      const createdLandmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: `${mediapipeBase}face_landmarker.task`,
+          delegate: 'GPU',
+        },
+        runningMode: 'VIDEO', numFaces: 8, outputFaceBlendshapes: true,
+      });
+      if (sessionId !== cameraSessionId || !cameraEnabled) return;
+      landmarker = createdLandmarker;
+    }
     status.textContent = '카메라 연결됨 · 관람객의 깜빡임을 기다리는 중';
     track();
   } catch (error) {
+    if (sessionId !== cameraSessionId) return;
     console.error('카메라 또는 얼굴 추적 초기화 실패:', error);
+    cameraEnabled = false;
+    updateCameraButton();
     status.textContent = readableCameraError(error);
     status.dataset.state = 'error';
   }
 }
 
+startCamera();
+
+const LEFT_EYE_LOOP = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
+const RIGHT_EYE_LOOP = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
+
+function drawEyeContour(landmarks, indices, toScreen, color) {
+  previewCtx.beginPath();
+  let started = false;
+  for (const idx of indices) {
+    const point = landmarks[idx];
+    if (!point) continue;
+    const pos = toScreen(point.x, point.y);
+    if (!started) {
+      previewCtx.moveTo(pos.x, pos.y);
+      started = true;
+    } else {
+      previewCtx.lineTo(pos.x, pos.y);
+    }
+  }
+  if (!started) return;
+  previewCtx.closePath();
+  previewCtx.strokeStyle = color;
+  previewCtx.lineWidth = 1.3;
+  previewCtx.stroke();
+}
+
+function drawPreviewOverlay(allFaces, activeCount) {
+  if (!trackingOverlayEnabled || panel.hidden || !cameraEnabled) {
+    clearPreviewOverlay();
+    return;
+  }
+  const rect = previewOverlay.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const targetW = Math.round(rect.width * dpr);
+  const targetH = Math.round(rect.height * dpr);
+  if (previewOverlay.width !== targetW || previewOverlay.height !== targetH) {
+    previewOverlay.width = targetW;
+    previewOverlay.height = targetH;
+  }
+  previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  previewCtx.clearRect(0, 0, rect.width, rect.height);
+
+  const videoW = video.videoWidth || 640;
+  const videoH = video.videoHeight || 480;
+  const scale = Math.max(rect.width / videoW, rect.height / videoH);
+  const drawW = videoW * scale;
+  const drawH = videoH * scale;
+  const offsetX = (rect.width - drawW) / 2;
+  const offsetY = (rect.height - drawH) / 2;
+  const toScreen = (nx, ny) => ({
+    x: offsetX + (1 - nx) * drawW,
+    y: offsetY + ny * drawH,
+  });
+
+  for (const face of allFaces) {
+    const topLeft = toScreen(face.box.x + face.box.w, face.box.y);
+    const bottomRight = toScreen(face.box.x, face.box.y + face.box.h);
+    const boxW = bottomRight.x - topLeft.x;
+    const boxH = bottomRight.y - topLeft.y;
+    const isActive = Boolean(face.side);
+    const color = face.side === 'rudolph' ? '#d95f36' : (face.side === 'cat' ? '#2d7a4f' : 'rgba(255,255,255,0.65)');
+
+    previewCtx.save();
+    if (!isActive) previewCtx.setLineDash([4, 3]);
+    previewCtx.strokeStyle = color;
+    previewCtx.lineWidth = isActive ? 1.8 : 1;
+    previewCtx.strokeRect(topLeft.x, topLeft.y, boxW, boxH);
+    previewCtx.restore();
+
+    if (isActive) {
+      drawEyeContour(face.landmarks, LEFT_EYE_LOOP, toScreen, '#fff8c4');
+      drawEyeContour(face.landmarks, RIGHT_EYE_LOOP, toScreen, '#fff8c4');
+      const leftCorner = toScreen(face.landmarks[33].x, face.landmarks[33].y);
+      const rightCorner = toScreen(face.landmarks[263].x, face.landmarks[263].y);
+      previewCtx.beginPath();
+      previewCtx.moveTo(leftCorner.x, leftCorner.y);
+      previewCtx.lineTo(rightCorner.x, rightCorner.y);
+      previewCtx.strokeStyle = 'rgba(255, 248, 196, 0.55)';
+      previewCtx.lineWidth = 1;
+      previewCtx.stroke();
+      for (const corner of [leftCorner, rightCorner]) {
+        previewCtx.beginPath();
+        previewCtx.arc(corner.x, corner.y, 2.3, 0, Math.PI * 2);
+        previewCtx.fillStyle = color;
+        previewCtx.fill();
+      }
+    }
+
+    const roleLabel = face.side === 'rudolph' ? '루돌프' : (face.side === 'cat' ? '고양이' : (face.box.h < 0.12 ? '작음' : '대기'));
+    const blinkPct = Math.round(face.score * 100);
+    const rollDeg = (face.roll * 180) / Math.PI;
+    const sizePct = Math.round(face.box.h * 100);
+    const line1 = `${roleLabel} · 눈 ${blinkPct}%${face.blinking ? ' (감김)' : ''}`;
+    const line2 = `기울기 ${rollDeg >= 0 ? '+' : ''}${rollDeg.toFixed(1)}° · 크기 ${sizePct}%`;
+
+    previewCtx.font = '600 10px "DM Sans", sans-serif';
+    const textW = Math.max(previewCtx.measureText(line1).width, previewCtx.measureText(line2).width) + 10;
+    const labelH = isActive ? 28 : 15;
+    const labelX = Math.max(4, Math.min(rect.width - textW - 4, topLeft.x));
+    const labelY = topLeft.y - labelH - 3 >= 20 ? topLeft.y - labelH - 3 : Math.min(rect.height - labelH - 4, bottomRight.y + 3);
+
+    previewCtx.fillStyle = isActive ? 'rgba(32, 30, 20, 0.78)' : 'rgba(32, 30, 20, 0.58)';
+    previewCtx.beginPath();
+    previewCtx.roundRect(labelX, labelY, textW, labelH, 5);
+    previewCtx.fill();
+
+    previewCtx.fillStyle = face.blinking ? '#ffd97d' : '#fffef4';
+    previewCtx.fillText(line1, labelX + 5, labelY + 11);
+    if (isActive) {
+      previewCtx.fillStyle = 'rgba(255, 254, 244, 0.85)';
+      previewCtx.fillText(line2, labelX + 5, labelY + 23);
+    }
+  }
+
+  const summary = `감지 ${allFaces.length}명 · 반영 ${activeCount}명 · 기준 ${Math.round(threshold * 100)}%`;
+  previewCtx.font = '600 10px "DM Sans", sans-serif';
+  const summaryW = previewCtx.measureText(summary).width + 12;
+  previewCtx.fillStyle = 'rgba(255, 254, 244, 0.86)';
+  previewCtx.beginPath();
+  previewCtx.roundRect(6, 6, summaryW, 16, 99);
+  previewCtx.fill();
+  previewCtx.fillStyle = '#28271f';
+  previewCtx.fillText(summary, 12, 17);
+}
+
 function track() {
+  if (!cameraEnabled) {
+    trackFrameId = 0;
+    return;
+  }
   if (!landmarker || video.readyState < 2) {
-    requestAnimationFrame(track);
+    trackFrameId = requestAnimationFrame(track);
     return;
   }
   const now = performance.now();
   if (now - lastDetection > 45) {
     lastDetection = now;
     const result = landmarker.detectForVideo(video, now);
-    const faces = (result.faceLandmarks || []).map((landmarks, index) => {
+    const allFaces = (result.faceLandmarks || []).map((landmarks, index) => {
       const xs = landmarks.map((point) => point.x);
       const ys = landmarks.map((point) => point.y);
       const box = {
@@ -427,8 +689,13 @@ function track() {
       // Damp small webcam/head-pose noise so the assembled illustration stays
       // close to its source. Total body + head rotation remains below 5°.
       const roll = Math.max(-Math.PI / 18, Math.min(Math.PI / 18, -rawRoll));
-      return { box, score, area: box.w * box.h, cx: 1 - (box.x + box.w / 2), roll };
-    }).filter((face) => face.box.h >= 0.12).sort((a, b) => b.area - a.area).slice(0, 2).sort((a, b) => a.cx - b.cx);
+      return { landmarks, box, score, area: box.w * box.h, cx: 1 - (box.x + box.w / 2), roll, side: null, blinking: false };
+    });
+    const faces = allFaces
+      .filter((face) => face.box.h >= 0.12)
+      .sort((a, b) => b.area - a.area)
+      .slice(0, 2)
+      .sort((a, b) => a.cx - b.cx);
 
     const seenActors = new Set();
     for (const actor of Object.values(actors)) {
@@ -439,11 +706,13 @@ function track() {
     }
     faces.forEach((face, index) => {
       const side = faces.length === 1 ? (face.cx < 0.5 ? 'rudolph' : 'cat') : (index === 0 ? 'rudolph' : 'cat');
+      face.side = side;
       seenActors.add(side);
       const halfThreshold = threshold * 0.45;
       const actor = actors[side];
       if (face.score >= threshold) actor.trackingBlink = true;
       else if (face.score <= threshold * 0.35) actor.trackingBlink = false;
+      face.blinking = actor.trackingBlink;
       actor.target = actor.trackingBlink
         ? 1
         : Math.max(0, Math.min(0.72, ((face.score - halfThreshold) / (threshold - halfThreshold)) * 0.72));
@@ -458,10 +727,11 @@ function track() {
         actor.target = 0;
       }
     }
+    drawPreviewOverlay(allFaces, faces.length);
     status.textContent = faces.length
       ? `카메라 연결됨 · 얼굴 ${faces.length}명 감지 · 깜빡임을 그림에 반영 중`
       : '카메라 연결됨 · 화면 앞에서 얼굴을 찾는 중';
   }
-  requestAnimationFrame(track);
+  trackFrameId = requestAnimationFrame(track);
 }
 

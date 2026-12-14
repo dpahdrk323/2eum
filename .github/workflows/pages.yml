@@ -1,4 +1,4 @@
-﻿name: Deploy ScentCuration and ChristmasFairy
+name: Deploy ScentCuration and ChristmasFairy
 
 on:
   push:
@@ -35,8 +35,9 @@ jobs:
         working-directory: ChristmasFairy
         run: |
           npm ci
-          mkdir -p .deploy-public/layers
+          mkdir -p .deploy-public/layers .deploy-public/vendor
           cp dist/layers/*.png .deploy-public/layers/
+          cp -R vendor/. .deploy-public/vendor/
           VITE_BASE_PATH=/2eum/ChristmasFairy/ VITE_PUBLIC_DIR=.deploy-public npm run build
       - name: Assemble Pages site
         run: |

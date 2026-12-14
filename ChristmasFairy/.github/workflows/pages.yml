@@ -34,8 +34,9 @@ jobs:
         run: npm ci
       - name: Stage canonical artwork layers
         run: |
-          mkdir -p .deploy-public/layers
+          mkdir -p .deploy-public/layers .deploy-public/vendor
           cp dist/layers/*.png .deploy-public/layers/
+          cp -R vendor/. .deploy-public/vendor/
       - name: Build site
         run: npm run build
         env:
