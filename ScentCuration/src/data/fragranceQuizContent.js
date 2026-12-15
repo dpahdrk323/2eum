@@ -6,9 +6,9 @@
 const copy = {
   intro: {
     eyebrow: 'FIND YOUR SIGNATURE SCENT',
-    titleLine1: '어떤 향이',
-    titleLine2: '당신을',
-    titleEmphasis: '닮았나요?',
+    titleLine1: '나의',
+    titleLine2: '겨울은',
+    titleEmphasis: '무슨 향일까?',
     descriptionLine1: '8개의 질문으로 알아보는 나만의 향기 취향.',
     descriptionLine2: '지금, 당신의 감각에 가장 가까운 향을 만나보세요.',
     startButton: '테스트 시작하기',
@@ -35,8 +35,8 @@ const copy = {
     spectrumTitle: 'YOUR SCENT SPECTRUM',
     axisSummary: 'A/B × X/Y',
     restart: '다시 테스트하기',
-    returnNotice: '2분 후 처음 화면으로 자동 이동합니다.',
-    returnAfterSeconds: 120,
+    returnNotice: '1분 후 처음 화면으로 자동 이동합니다.',
+    returnAfterSeconds: 60,
     timerAriaLabel: '자동 이동까지 남은 시간',
     typeLabel: 'YOUR TYPE',
   },
