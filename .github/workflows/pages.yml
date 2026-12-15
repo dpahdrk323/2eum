@@ -38,7 +38,7 @@ jobs:
           mkdir -p .deploy-public/layers .deploy-public/vendor
           cp dist/layers/*.png .deploy-public/layers/
           cp -R vendor/. .deploy-public/vendor/
-          VITE_BASE_PATH=/2eum/ChristmasFairy/ VITE_PUBLIC_DIR=.deploy-public npm run build
+          VITE_BASE_PATH=./ VITE_PUBLIC_DIR=.deploy-public npm run build
       - name: Assemble Pages site
         run: |
           mkdir -p _site/ChristmasFairy _site/ScentCuration/src/data _site/ScentCuration/public/perfumes
