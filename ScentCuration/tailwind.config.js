@@ -1,1 +1,0 @@
-export default { content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'], theme: { extend: { fontFamily: { sans: ['Manrope', 'Noto Sans KR', 'sans-serif'], mono: ['DM Mono', 'monospace'] } } }, plugins: [] }

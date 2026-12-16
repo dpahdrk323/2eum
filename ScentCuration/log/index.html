@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f3ef" />
+  <title>ScentCuration · 일자별 테스트 로그</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --surface: #fbfaf7;
+      --border: #d5d4ce;
+      --text: #282a28;
+      --muted: #767872;
+      --accent: #afbed3;
+      --dark: #3d403d;
+      --danger: #a44949;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'DM Sans', monospace; }
+    .serif { font-family: 'Gowun Batang', serif; }
+
+    /* Password Gate */
+    .gate {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .gate-card {
+      width: min(100%, 400px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 36px 28px;
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .gate-card h1 {
+      margin: 14px 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .gate-card p {
+      margin: 0 0 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gate-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 18px;
+      letter-spacing: 0.35em;
+      text-align: center;
+      color: var(--text);
+      outline: none;
+    }
+    .gate-input:focus { border-color: var(--accent); }
+    .gate-error {
+      min-height: 18px;
+      font-size: 12.5px;
+      color: var(--danger);
+      margin: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font: 500 13px 'Pretendard', sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .btn:hover { border-color: var(--accent); color: #4c5f78; }
+    .btn.primary {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #fff;
+      min-height: 46px;
+      font-size: 14px;
+    }
+    .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #222; }
+    .btn.danger { color: var(--danger); border-color: #dec5c5; }
+    .btn.danger:hover { background: #fdf3f3; border-color: var(--danger); }
+
+    /* Dashboard */
+    .dash {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+    .dash-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dash-header h1 {
+      margin: 8px 0 0;
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .section {
+      margin-top: 32px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .section-head span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 620px;
+    }
+    th, td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #e6e5df;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #efeee9;
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: 0; }
+    .empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .badge.printed {
+      border-color: #9cb2cf;
+      background: #eef3f9;
+      color: #3b5370;
+    }
+    .notice {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: #efeee9;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dash { padding: 24px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="gate" class="gate">
+    <section class="gate-card">
+      <div class="eyebrow mono">SCENTCURATION · ADMIN LOG</div>
+      <h1 class="serif">테스트 로그 확인</h1>
+      <p>일자별 체험 인원 기록을 보려면<br />관리자 비밀번호를 입력해 주세요.</p>
+      <form id="gate-form" class="gate-form" autocomplete="off">
+        <input
+          id="password-input"
+          class="gate-input mono"
+          type="password"
+          inputmode="numeric"
+          maxlength="12"
+          placeholder="••••"
+          aria-label="관리자 비밀번호"
+          autofocus
+        />
+        <p id="gate-error" class="gate-error" role="alert"></p>
+        <button type="submit" class="btn primary">확인</button>
+      </form>
+      <div style="margin-top:16px">
+        <a href="../" class="btn" style="width:100%">테스트 화면으로 돌아가기</a>
+      </div>
+    </section>
+  </main>
+
+  <main id="dash" class="dash hidden">
+    <header class="dash-header">
+      <div>
+        <div class="eyebrow mono">SCENTCURATION · DAILY VISITOR LOG</div>
+        <h1 class="serif">일자별 향 취향 테스트 로그</h1>
+      </div>
+      <div class="actions">
+        <button id="refresh-btn" class="btn" type="button">새로고침</button>
+        <button id="csv-btn" class="btn" type="button">CSV 다운로드</button>
+        <button id="json-btn" class="btn" type="button">JSON 백업</button>
+        <button id="clear-btn" class="btn danger" type="button">로그 초기화</button>
+        <button id="lock-btn" class="btn" type="button">잠금</button>
+        <a href="../" class="btn">테스트 페이지</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="요약 지표">
+      <div class="kpi"><div class="kpi-label">총 누적 테스트 인원</div><div id="kpi-total" class="kpi-value mono">0</div></div>
+      <div class="kpi"><div class="kpi-label">오늘 테스트 인원</div><div id="kpi-today" class="kpi-value mono">0</div></div>
+      <div class="kpi"><div class="kpi-label">영수증 출력 건수</div><div id="kpi-printed" class="kpi-value mono">0</div></div>
+      <div class="kpi"><div class="kpi-label">가장 많이 나온 향</div><div id="kpi-top" class="kpi-value" style="font-size:20px">-</div></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>일자별 집계</h2>
+        <span id="daily-meta"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>날짜</th>
+              <th class="num">총 인원</th>
+              <th class="num">눈 오는 풍경</th>
+              <th class="num">둥지(겨울)</th>
+              <th class="num">나무 그림자</th>
+              <th class="num">여기서 자고 싶다</th>
+              <th class="num">영수증 출력</th>
+            </tr>
+          </thead>
+          <tbody id="daily-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>최근 테스트 기록</h2>
+        <span id="recent-meta">최근 50건 표시</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>날짜</th>
+              <th>시간</th>
+              <th>결과 향</th>
+              <th>유형</th>
+              <th>영수증 출력</th>
+            </tr>
+          </thead>
+          <tbody id="recent-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="notice">
+      * 이 로그는 현재 기기(브라우저)의 <code>localStorage</code>에 자동 기록됩니다. 전시장 키오스크 기기에서 누적된 기록을 일자별로 확인하고, 마감 시 <strong>CSV 다운로드</strong>로 엑셀 백업하실 수 있습니다.
+    </p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'scentCuration_testLogs_v1';
+    const AUTH_SESSION_KEY = 'scentCuration_logUnlocked';
+    const PASSCODE = '0803';
+    const SCENT_ORDER = ['눈 오는 풍경', '둥지(겨울)', '나무 그림자', '여기서 자고 싶다'];
+
+    const gateEl = document.getElementById('gate');
+    const dashEl = document.getElementById('dash');
+    const formEl = document.getElementById('gate-form');
+    const inputEl = document.getElementById('password-input');
+    const errorEl = document.getElementById('gate-error');
+
+    function getTodayStr() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
+    function readLogs() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderDashboard() {
+      const logs = readLogs();
+      const today = getTodayStr();
+
+      let todayCount = 0;
+      let printedCount = 0;
+      const scentTotals = new Map();
+      const dailyMap = new Map();
+
+      for (const entry of logs) {
+        const date = entry.date || (entry.timestamp ? entry.timestamp.slice(0, 10) : '알 수 없음');
+        const name = entry.perfumeName || '-';
+        const printed = Boolean(entry.printed);
+
+        if (date === today) todayCount += 1;
+        if (printed) printedCount += 1;
+        scentTotals.set(name, (scentTotals.get(name) || 0) + 1);
+
+        if (!dailyMap.has(date)) {
+          dailyMap.set(date, { date, total: 0, printed: 0, scents: {} });
+        }
+        const day = dailyMap.get(date);
+        day.total += 1;
+        if (printed) day.printed += 1;
+        day.scents[name] = (day.scents[name] || 0) + 1;
+      }
+
+      document.getElementById('kpi-total').textContent = `${logs.length}명`;
+      document.getElementById('kpi-today').textContent = `${todayCount}명`;
+      document.getElementById('kpi-printed').textContent = `${printedCount}건`;
+
+      let topName = '-';
+      let topCount = 0;
+      for (const [name, count] of scentTotals.entries()) {
+        if (count > topCount) {
+          topName = name;
+          topCount = count;
+        }
+      }
+      document.getElementById('kpi-top').textContent = topCount > 0 ? `${topName} (${topCount})` : '-';
+
+      const days = [...dailyMap.values()].sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('daily-meta').textContent = `총 ${days.length}일 기록`;
+
+      const dailyBody = document.getElementById('daily-body');
+      if (days.length === 0) {
+        dailyBody.innerHTML = '<tr><td colspan="7" class="empty">아직 기록된 테스트 로그가 없습니다.</td></tr>';
+      } else {
+        dailyBody.innerHTML = days
+          .map(
+            (d) => `
+              <tr>
+                <td class="mono"><strong>${d.date}</strong></td>
+                <td class="num mono"><strong>${d.total}</strong></td>
+                ${SCENT_ORDER.map((s) => `<td class="num mono">${d.scents[s] || 0}</td>`).join('')}
+                <td class="num mono">${d.printed}</td>
+              </tr>
+            `,
+          )
+          .join('');
+      }
+
+      const recentBody = document.getElementById('recent-body');
+      const recent = [...logs].reverse().slice(0, 50);
+      if (recent.length === 0) {
+        recentBody.innerHTML = '<tr><td colspan="5" class="empty">표시할 상세 기록이 없습니다.</td></tr>';
+      } else {
+        recentBody.innerHTML = recent
+          .map(
+            (item) => `
+              <tr>
+                <td class="mono">${item.date || '-'}</td>
+                <td class="mono">${item.time || '-'}</td>
+                <td><strong>${item.perfumeName || '-'}</strong></td>
+                <td class="mono">${item.typeCode || '-'}</td>
+                <td>${item.printed ? '<span class="badge printed">출력함</span>' : '<span class="badge">미출력</span>'}</td>
+              </tr>
+            `,
+          )
+          .join('');
+      }
+    }
+
+    function unlock() {
+      window.sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+      gateEl.classList.add('hidden');
+      dashEl.classList.remove('hidden');
+      renderDashboard();
+    }
+
+    function lock() {
+      window.sessionStorage.removeItem(AUTH_SESSION_KEY);
+      inputEl.value = '';
+      errorEl.textContent = '';
+      dashEl.classList.add('hidden');
+      gateEl.classList.remove('hidden');
+      inputEl.focus();
+    }
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (inputEl.value.trim() === PASSCODE) {
+        errorEl.textContent = '';
+        unlock();
+      } else {
+        errorEl.textContent = '비밀번호가 일치하지 않습니다.';
+        inputEl.select();
+      }
+    });
+
+    document.getElementById('refresh-btn').addEventListener('click', renderDashboard);
+    document.getElementById('lock-btn').addEventListener('click', lock);
+
+    document.getElementById('csv-btn').addEventListener('click', () => {
+      const logs = readLogs();
+      const header = ['날짜', '시간', '결과향', '유형코드', '영수증출력'];
+      const rows = logs.map((l) => [
+        l.date || '',
+        l.time || '',
+        l.perfumeName || '',
+        l.typeCode || '',
+        l.printed ? 'Y' : 'N',
+      ]);
+      const csv = '\uFEFF' + [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `scent-curation-logs-${getTodayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('json-btn').addEventListener('click', () => {
+      const logs = readLogs();
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `scent-curation-logs-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      if (!window.confirm('저장된 모든 테스트 로그를 삭제할까요? (먼저 CSV/JSON 백업을 권장합니다)')) return;
+      if (!window.confirm('정말로 초기화하시겠습니까? 삭제된 로그는 복구할 수 없습니다.')) return;
+      window.localStorage.removeItem(STORAGE_KEY);
+      renderDashboard();
+    });
+
+    if (window.sessionStorage.getItem(AUTH_SESSION_KEY) === '1') {
+      unlock();
+    }
+  </script>
+</body>
+</html>

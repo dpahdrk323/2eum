@@ -1,0 +1,1711 @@
+/* ============================================================
+   WEBFONTS: 리디바탕, 부산단디명조, 부산단디고딕
+============================================================ */
+@font-face {
+  font-family: 'RIDIBatang';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/RIDIBatang.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BusanDandiMyungjo';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0L.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BusanDandiMyungjo';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0M.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BusanDandiMyungjo';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0B.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BusanDandiGothic';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95L.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BusanDandiGothic';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95M.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BusanDandiGothic';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95B.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --burgundy: #7c3a4f;
+  --burgundy-deep: #5e2739;
+  --burgundy-ink: #5a2637;
+  --burgundy-muted: rgba(90, 38, 55, 0.76);
+  --cream: #fce7ca;
+  --cream-ink: #fce7ca;
+  --cream-ink-soft: rgba(252, 231, 202, 0.86);
+  --rule-burgundy: rgba(100, 43, 62, 0.18);
+  --rule-cream: rgba(252, 231, 202, 0.22);
+  --tonal-on-cream: rgba(255, 252, 246, 0.42);
+  --tonal-on-burgundy: rgba(252, 231, 202, 0.08);
+  --font-serif: 'RIDIBatang', 'BusanDandiMyungjo', Georgia, serif;
+  --font-batang: 'RIDIBatang', 'BusanDandiMyungjo', Georgia, serif;
+  --font-sans: 'BusanDandiGothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --hud-h: 46px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   MOBILE-FIRST BASE (<= 860px: 100dvh NO-SCROLL SWIPE PAMPHLET)
+============================================================ */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-synthesis-weight: none;
+  background: var(--burgundy);
+  color: var(--burgundy-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pc-scroll-cue {
+  display: none;
+}
+
+.stage {
+  width: 100%;
+  height: 100dvh;
+}
+
+.pamphlet-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--burgundy);
+  display: flex;
+  flex-direction: column;
+}
+
+.slides-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.slides-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slides-track.is-dragging {
+  transition: none;
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: max(12px, env(safe-area-inset-top)) 12px 10px;
+  display: flex;
+}
+
+.slide--burgundy {
+  background: var(--burgundy);
+  color: var(--cream-ink);
+}
+
+.slide--cream {
+  background: var(--cream);
+  color: var(--burgundy-ink);
+}
+
+.slide--cover {
+  background: #c86472;
+  color: #fff;
+  padding: 0;
+}
+
+.slide-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border: 1px solid transparent;
+  padding: clamp(22px, 3.6dvh, 34px) clamp(22px, 6.4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(18px, 2.8dvh, 26px);
+  overflow: hidden;
+}
+
+.slide-frame--burgundy {
+  border-color: var(--rule-burgundy);
+}
+
+.slide-frame--cream {
+  border-color: var(--rule-cream);
+}
+
+/* ============================================================
+   SLIDE 01: COVER (포스터 구도·서체 그대로, 화면 여백에 맞춰 자연스럽게 배치)
+============================================================ */
+.cover-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 22%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cover-layout {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: max(26px, calc(env(safe-area-inset-top) + 18px)) clamp(22px, 6vw, 34px) clamp(26px, 4.2dvh, 38px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cover-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.poster-title,
+.poster-date,
+.poster-artists {
+  display: block;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 좌상단 타이틀 */
+.poster-title {
+  width: clamp(180px, 56vw, 270px);
+  max-width: 62%;
+}
+
+/* 우상단 일정·장소 (포스터처럼 타이틀보다 살짝 아래 시작) */
+.poster-date {
+  width: clamp(86px, 25vw, 122px);
+  margin-top: clamp(14px, 3dvh, 26px);
+  flex-shrink: 0;
+}
+
+/* 좌하단 참여 작가 */
+.poster-artists {
+  width: clamp(114px, 32vw, 152px);
+}
+
+.swipe-hint {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ============================================================
+   SLIDE 02: PREFACE
+============================================================ */
+.preface-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: clamp(4px, 1dvh, 10px);
+}
+
+.preface-title-logo {
+  width: clamp(165px, 46vw, 212px);
+  height: auto;
+  display: block;
+  filter: sepia(0.2) saturate(0.8) brightness(1.02);
+}
+
+.preface-body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.2dvh, 20px);
+}
+
+.preface-body p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(13.5px, 3.6vw, 15px);
+  line-height: 1.82;
+  letter-spacing: -0.015em;
+  color: var(--cream-ink-soft);
+  word-break: keep-all;
+}
+
+.preface-body p.emph {
+  font-family: var(--font-batang);
+  font-weight: 400;
+  font-size: clamp(14px, 3.7vw, 15.5px);
+  line-height: 1.8;
+  color: #fff8ee;
+}
+
+.emph-inline {
+  font-style: normal;
+  font-weight: 400;
+  color: #fff8ee;
+  border-bottom: 1px solid rgba(252, 231, 202, 0.28);
+  padding-bottom: 1px;
+}
+
+/* ============================================================
+   SLIDE 03: EXHIBITION MAP
+============================================================ */
+.section-head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-cream);
+}
+
+.slide--map .serif-title {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.serif-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(21px, 5.6vw, 25px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.serif-title--burgundy {
+  color: var(--burgundy-ink);
+}
+
+.map-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(4px, 1dvh, 10px) 0;
+}
+
+.floor-svg {
+  width: 100%;
+  max-width: 310px;
+  max-height: clamp(190px, 29dvh, 245px);
+  height: auto;
+  display: block;
+}
+
+.zone-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: clamp(7px, 1.2dvh, 10px);
+}
+
+.zone-list li {
+  background: var(--tonal-on-burgundy);
+  padding: clamp(8px, 1.3dvh, 11px) 14px;
+}
+
+.zone-name {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(13.8px, 3.6vw, 15px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--cream);
+}
+
+.zone-artists {
+  margin: 3px 0 0;
+  font-size: clamp(12.2px, 3.2vw, 13.4px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--cream-ink-soft);
+}
+
+/* ============================================================
+   SLIDES 04-07: ARTISTS
+============================================================ */
+.artist-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(7px, 1.2dvh, 11px);
+}
+
+.artist-portrait-ring {
+  width: clamp(114px, 19dvh, 152px);
+  height: clamp(114px, 19dvh, 152px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(124, 58, 79, 0.42);
+  padding: 4px;
+  overflow: hidden;
+  background: rgba(255, 252, 246, 0.6);
+  flex-shrink: 0;
+}
+
+.artist-portrait-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.artist-name {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(21px, 5.6vw, 25px);
+  font-weight: 400;
+  color: var(--burgundy-ink);
+  letter-spacing: -0.02em;
+}
+
+.artist-quote {
+  margin: 0;
+  font-family: var(--font-batang);
+  font-size: clamp(14px, 3.7vw, 15.8px);
+  font-weight: 400;
+  line-height: 1.56;
+  color: var(--burgundy);
+  word-break: keep-all;
+}
+
+.artist-bio {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.4dvh, 13px);
+  padding-top: clamp(14px, 2.2dvh, 18px);
+  border-top: 1px solid var(--rule-burgundy);
+}
+
+.artist-bio p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(13.2px, 3.5vw, 14.6px);
+  font-weight: 300;
+  line-height: 1.76;
+  letter-spacing: -0.015em;
+  color: var(--burgundy-ink);
+  word-break: keep-all;
+}
+
+/* ============================================================
+   SLIDES 08-09: INTERACTIVE PROGRAMS
+============================================================ */
+.slide-frame--programs {
+  justify-content: center;
+  gap: clamp(26px, 4.2dvh, 40px);
+}
+
+.program-block {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.3dvh, 12px);
+}
+
+.program-block--right {
+  text-align: right;
+}
+
+.program-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule-burgundy);
+}
+
+.program-head--rev {
+  justify-content: space-between;
+}
+
+.program-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(18.5px, 5vw, 22px);
+  font-weight: 400;
+  color: var(--burgundy-ink);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+
+.program-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 3px 3px 0 0;
+  background: rgba(124, 58, 79, 0.88);
+  color: var(--cream);
+  font-size: clamp(11px, 2.9vw, 12.2px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  margin-bottom: -6px;
+}
+
+.program-lead {
+  margin: 0;
+  font-size: clamp(13.4px, 3.5vw, 14.6px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--burgundy-ink);
+  word-break: keep-all;
+}
+
+.program-text {
+  margin: 0;
+  font-size: clamp(13px, 3.4vw, 14.4px);
+  font-weight: 300;
+  line-height: 1.74;
+  letter-spacing: -0.015em;
+  color: var(--burgundy-ink);
+  word-break: keep-all;
+}
+
+.text-emph {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--burgundy-deep);
+}
+
+.program-steps {
+  margin: 2px 0;
+  padding: 10px 14px;
+  list-style: none;
+  background: var(--tonal-on-cream);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: clamp(12.4px, 3.25vw, 13.6px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--burgundy-ink);
+}
+
+.program-note {
+  margin: 0;
+  font-size: clamp(11.2px, 2.9vw, 12.2px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--burgundy-muted);
+  word-break: keep-all;
+}
+
+.cta-row--right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.editorial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 8px 15px;
+  border: 1px solid rgba(100, 43, 62, 0.45);
+  color: var(--burgundy-ink);
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: clamp(12.8px, 3.3vw, 14px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.editorial-link:hover {
+  background: var(--burgundy);
+  color: var(--cream);
+}
+
+/* ============================================================
+   SLIDE 10: PARTNER AROMA:MOOD
+============================================================ */
+.slide--partner .serif-title,
+.slide--scents .serif-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.slide-frame--partner {
+  gap: clamp(12px, 2dvh, 18px);
+}
+
+.partner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: clamp(8px, 1.3dvh, 12px);
+  border-bottom: 1px solid var(--rule-burgundy);
+}
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: var(--cream);
+  text-decoration: none;
+  color: var(--burgundy-ink);
+  flex-shrink: 0;
+}
+
+.qr-card img {
+  width: clamp(50px, 13vw, 62px);
+  height: clamp(50px, 13vw, 62px);
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+.qr-card span {
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.partner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1dvh, 9px);
+}
+
+.partner-copy p {
+  margin: 0;
+  font-size: clamp(12.2px, 3.2vw, 13.6px);
+  font-weight: 300;
+  line-height: 1.64;
+  letter-spacing: -0.015em;
+  color: var(--burgundy-ink);
+  word-break: keep-all;
+}
+
+/* Native Scent Solution — calm tonal rows on mobile, 5-col gallery on PC */
+.solution-native {
+  padding-top: clamp(10px, 1.5dvh, 14px);
+  border-top: 1px solid var(--rule-burgundy);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(7px, 1.1dvh, 10px);
+}
+
+.solution-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.solution-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 4vw, 17.5px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--burgundy-deep);
+}
+
+.solution-sub {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(11.5px, 3vw, 12.6px);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  color: var(--burgundy-muted);
+}
+
+.solution-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.85dvh, 7px);
+}
+
+.solution-grid li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: clamp(5px, 0.85dvh, 7px) 10px;
+  background: var(--tonal-on-cream);
+}
+
+.solution-photo {
+  width: 44px;
+  height: 34px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.solution-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  mix-blend-mode: multiply;
+  filter: contrast(1.04) saturate(0.82);
+}
+
+.solution-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+}
+
+.solution-num {
+  font-family: var(--font-serif);
+  font-size: 10.5px;
+  color: var(--burgundy-muted);
+  flex-shrink: 0;
+}
+
+.solution-en {
+  display: none;
+}
+
+.solution-ko {
+  font-size: clamp(12.2px, 3.2vw, 13.4px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--burgundy-ink);
+  word-break: keep-all;
+}
+
+.solution-ko small {
+  font-size: 0.88em;
+  font-weight: 300;
+  color: var(--burgundy-muted);
+  margin-left: 5px;
+}
+
+/* ============================================================
+   SLIDE 11: WINTER SCENTS (EDITORIAL LIST)
+============================================================ */
+.slide-frame--scents {
+  gap: clamp(14px, 2.2dvh, 20px);
+}
+
+.scent-head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-burgundy);
+}
+
+.scent-intro,
+.scent-closing {
+  margin: 0;
+  font-size: clamp(13.2px, 3.5vw, 14.6px);
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--burgundy-ink);
+  word-break: keep-all;
+}
+
+.scent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.3dvh, 11px);
+}
+
+.scent-list li {
+  background: var(--tonal-on-cream);
+  padding: clamp(11px, 1.7dvh, 15px) 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.scent-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scent-work {
+  font-family: var(--font-serif);
+  font-size: clamp(15.5px, 4.1vw, 17.2px);
+  font-weight: 400;
+  color: var(--burgundy-deep);
+}
+
+.scent-artist {
+  font-size: 12.5px;
+  font-weight: 300;
+  color: var(--burgundy-muted);
+}
+
+.scent-note {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(13px, 3.4vw, 14.2px);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  color: var(--burgundy-ink);
+}
+
+/* ============================================================
+   SLIDE 12: CREDITS
+============================================================ */
+.slide-frame--credits {
+  gap: clamp(14px, 2.2dvh, 20px);
+}
+
+.credit-intro {
+  margin: 0;
+  font-size: clamp(13px, 3.4vw, 14.4px);
+  font-weight: 300;
+  line-height: 1.74;
+  color: var(--cream-ink-soft);
+  word-break: keep-all;
+  padding-bottom: clamp(10px, 1.6dvh, 14px);
+  border-bottom: 1px solid rgba(252, 231, 202, 0.22);
+}
+
+.credit-sections {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(13px, 2dvh, 18px);
+}
+
+.credit-group {
+  border-left: 1px solid rgba(252, 231, 202, 0.5);
+  padding-left: 11px;
+}
+
+.credit-label {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--cream);
+  letter-spacing: 0.04em;
+}
+
+.credit-value {
+  margin: 0;
+  font-size: clamp(13.4px, 3.5vw, 14.6px);
+  font-weight: 300;
+  color: var(--cream-ink-soft);
+}
+
+.host-logos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.logo-plate {
+  background: rgba(255, 248, 238, 0.92);
+  padding: 6px 10px;
+  height: clamp(32px, 4.8dvh, 38px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-plate img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.partner-credits {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.aroma-logo-credit {
+  height: clamp(38px, 5.8dvh, 48px);
+  width: auto;
+  display: block;
+  filter: brightness(0) saturate(100%) invert(94%) sepia(16%) saturate(420%) hue-rotate(326deg) brightness(102%) contrast(98%);
+}
+
+.credit-text-item {
+  font-size: clamp(13.4px, 3.5vw, 14.6px);
+  font-weight: 300;
+  color: var(--cream-ink-soft);
+}
+
+.credit-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.credit-team {
+  text-align: right;
+  padding-top: 4px;
+}
+
+.team-title {
+  margin: 0;
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 5.4vw, 24px);
+  font-weight: 500;
+  color: var(--cream);
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(252, 231, 202, 0.78);
+}
+
+.team-members {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(14px, 3.7vw, 15.8px);
+  line-height: 1.65;
+  letter-spacing: 0.06em;
+  color: var(--cream-ink-soft);
+}
+
+/* ============================================================
+   MOBILE BOTTOM HUD NAVIGATION BAR
+============================================================ */
+.hud-bar {
+  position: relative;
+  height: calc(var(--hud-h) + env(safe-area-inset-bottom));
+  padding: 0 10px env(safe-area-inset-bottom);
+  background: #2b131b;
+  color: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(252, 231, 202, 0.14);
+}
+
+.hud-btn {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.hud-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.hud-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.hud-center {
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.hud-title {
+  font-size: 12px;
+  font-weight: 300;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-counter {
+  font-size: 11.5px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+.hud-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(252, 231, 202, 0.14);
+}
+
+.hud-progress-fill {
+  height: 100%;
+  width: 8.333%;
+  background: var(--cream);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================
+   MOBILE TABLE OF CONTENTS OVERLAY
+============================================================ */
+.toc-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(24, 10, 15, 0.64);
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+}
+
+.toc-overlay[hidden] {
+  display: none;
+}
+
+.toc-sheet {
+  width: 100%;
+  max-height: 82%;
+  background: #2b131b;
+  color: var(--cream);
+  border: 1px solid rgba(252, 231, 202, 0.22);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.toc-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(252, 231, 202, 0.16);
+}
+
+.toc-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.toc-close {
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  font-size: 15px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.toc-item-btn {
+  width: 100%;
+  border: 1px solid rgba(252, 231, 202, 0.16);
+  background: transparent;
+  color: var(--cream);
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 12px;
+}
+
+.toc-item-btn.is-active {
+  background: var(--cream);
+  color: var(--burgundy-deep);
+  font-weight: 500;
+}
+
+.toc-num {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.68;
+}
+
+/* ============================================================
+   COMPACT MOBILE HEIGHT GUARD (iPhone SE / 667px)
+============================================================ */
+@media (max-width: 860px) and (max-height: 700px) {
+  .slide {
+    padding: 8px 9px 7px;
+  }
+  .slide--cover {
+    padding: 0;
+  }
+  .slide-frame {
+    padding: 12px 15px;
+    gap: 11px;
+  }
+  .slide-frame--programs {
+    gap: 18px;
+  }
+  .preface-title-logo {
+    width: 140px;
+  }
+  .preface-body {
+    gap: 8px;
+  }
+  .preface-body p {
+    font-size: 11.5px;
+    line-height: 1.56;
+  }
+  .artist-portrait-ring {
+    width: 98px;
+    height: 98px;
+  }
+  .artist-bio {
+    gap: 6px;
+    padding-top: 8px;
+  }
+  .artist-bio p {
+    font-size: 11.4px;
+    line-height: 1.52;
+  }
+  .program-text,
+  .partner-copy p,
+  .scent-intro,
+  .scent-closing {
+    font-size: 11.3px;
+    line-height: 1.52;
+  }
+  .scent-list li {
+    padding: 8px 12px;
+  }
+  .logo-plate {
+    height: 28px;
+    padding: 4px 8px;
+  }
+  .aroma-logo-credit {
+    height: 34px;
+  }
+}
+
+/* ============================================================
+   PC EDITORIAL EXHIBITION WEBSITE (>= 861px)
+============================================================ */
+@media (min-width: 861px) {
+  html {
+    scroll-behavior: smooth;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  body {
+    height: auto;
+    overflow: visible;
+    background: var(--cream);
+  }
+
+  .hud-bar,
+  .toc-overlay,
+  .swipe-hint {
+    display: none !important;
+  }
+
+  /* Full-width PC Vertical Editorial Flow */
+  .stage,
+  .pamphlet-shell,
+  .slides-viewport {
+    height: auto;
+    overflow: visible;
+    display: block;
+    background: transparent;
+  }
+
+  .slides-track {
+    display: block;
+    height: auto;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .slide {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .slide-frame {
+    height: auto;
+    max-width: 980px;
+    margin: 0 auto;
+    border: 0;
+    overflow: visible;
+    padding: 0;
+    justify-content: flex-start;
+  }
+
+  /* 01. Full-Bleed Hero Poster — 텍스트를 화면 외곽에 가깝게 배치 */
+  .slide--cover {
+    min-height: 100dvh;
+    display: flex;
+    align-items: stretch;
+    position: relative;
+  }
+
+  .slide--cover::before {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .slide--cover::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 120px;
+    background: linear-gradient(180deg, rgba(124, 58, 79, 0) 0%, rgba(124, 58, 79, 0.42) 68%, var(--burgundy) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .cover-layout {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 50px 58px 50px;
+  }
+
+  .poster-title {
+    width: clamp(320px, 34vw, 480px);
+    max-width: none;
+  }
+
+  .poster-date {
+    width: clamp(135px, 13.5vw, 190px);
+    margin-top: 18px;
+  }
+
+  .poster-artists {
+    width: clamp(150px, 15vw, 205px);
+  }
+
+  .pc-scroll-cue {
+    display: inline-block;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 12.5px;
+    letter-spacing: 0.12em;
+    transition: transform 0.25s ease, color 0.2s ease;
+  }
+
+  .pc-scroll-cue:hover {
+    color: #fff;
+    transform: translateY(3px);
+  }
+
+  /* 02. 전시 서문 — 중앙 집중형 에디토리얼 */
+  .slide--preface,
+  .slide--map {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide--preface::before,
+  .slide--map::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: url('./assets/cover-bg.webp') center / cover no-repeat;
+    opacity: 0.08;
+    filter: blur(44px) saturate(1.1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide--preface {
+    padding: 112px 48px 96px;
+  }
+
+  .slide--preface .slide-frame {
+    max-width: 720px;
+    align-items: center;
+    text-align: center;
+    gap: 36px;
+  }
+
+  .preface-header {
+    margin-bottom: 0;
+  }
+
+  .preface-title-logo {
+    width: 240px;
+  }
+
+  .preface-body {
+    gap: 22px;
+    text-align: left;
+  }
+
+  .preface-body p {
+    font-size: 16px;
+    line-height: 1.95;
+  }
+
+  .preface-body p.emph {
+    font-size: 17px;
+  }
+
+  /* 03. 전시회 지도 — 좌측 평면도 · 우측 구역 목록 (원본 Artboard 6 구도) */
+  .slide--map {
+    padding: 72px 48px 112px;
+  }
+
+  .slide--map .slide-frame {
+    border-top: 1px solid rgba(252, 231, 202, 0.22);
+    padding-top: 64px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 56px;
+    align-items: center;
+  }
+
+  .slide--map .section-head {
+    grid-column: 1 / -1;
+  }
+
+  .serif-title {
+    font-size: 27px;
+  }
+
+  .map-visual {
+    padding: 0;
+  }
+
+  .floor-svg {
+    max-width: 410px;
+    max-height: none;
+  }
+
+  .zone-list {
+    gap: 12px;
+  }
+
+  .zone-list li {
+    padding: 14px 18px;
+  }
+
+  .zone-name {
+    font-size: 15.5px;
+  }
+
+  .zone-artists {
+    font-size: 13.5px;
+  }
+
+  /* 04–07. 참여 작가 4인 — 수평 에디토리얼 행 (좌측 일러스트 · 우측 소개) */
+  .slide--artist {
+    padding: 56px 48px;
+  }
+
+  .slide--artist:nth-of-type(4) {
+    padding-top: 108px;
+  }
+
+  .slide--artist:nth-of-type(7) {
+    padding-bottom: 108px;
+  }
+
+  .slide--artist .slide-frame {
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 48px;
+    align-items: center;
+    padding-bottom: 56px;
+    border-bottom: 1px solid var(--rule-burgundy);
+  }
+
+  .slide--artist:nth-of-type(7) .slide-frame {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .artist-top {
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .artist-portrait-ring {
+    width: 172px;
+    height: 172px;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide--artist:hover .artist-portrait-ring {
+    transform: translateY(-4px);
+  }
+
+  .artist-name {
+    font-size: 23px;
+  }
+
+  .artist-quote {
+    font-size: 14.5px;
+  }
+
+  .artist-bio {
+    border-top: 0;
+    padding-top: 0;
+    gap: 14px;
+  }
+
+  .artist-bio p {
+    font-size: 15.5px;
+    line-height: 1.88;
+  }
+
+  /* 08 & 09. 체험 안내 — 각 2개 프로그램 좌우 나란히 */
+  .slide--program {
+    padding: 72px 48px;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(212, 108, 117, 0.09), transparent 50%),
+      var(--cream);
+  }
+
+  #sec-programs {
+    border-top: 1px solid var(--rule-burgundy);
+    padding-top: 96px;
+    padding-bottom: 44px;
+  }
+
+  #sec-programs + .slide--program {
+    padding-top: 44px;
+    padding-bottom: 96px;
+  }
+
+  .slide-frame--programs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px;
+    align-items: start;
+  }
+
+  .program-block--right {
+    text-align: left;
+  }
+
+  .program-head--rev {
+    flex-direction: row-reverse;
+  }
+
+  .cta-row--right {
+    justify-content: flex-start;
+  }
+
+  .program-title {
+    font-size: 23px;
+  }
+
+  .program-lead {
+    font-size: 15.5px;
+  }
+
+  .program-text {
+    font-size: 15px;
+    line-height: 1.84;
+  }
+
+  .program-steps {
+    padding: 14px 18px;
+    font-size: 14px;
+    gap: 6px;
+  }
+
+  .editorial-link {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+
+  /* 10. 협력 | (주) 아로마무드 — 풀폭 5열 SCENT SOLUTION */
+  .slide--partner {
+    padding: 96px 48px 64px;
+    border-top: 1px solid var(--rule-burgundy);
+  }
+
+  .slide-frame--partner {
+    gap: 28px;
+  }
+
+  .qr-card img {
+    width: 76px;
+    height: 76px;
+  }
+
+  .partner-copy {
+    max-width: 760px;
+    gap: 12px;
+  }
+
+  .partner-copy p {
+    font-size: 15px;
+    line-height: 1.86;
+  }
+
+  .solution-native {
+    padding-top: 24px;
+    gap: 18px;
+  }
+
+  .solution-title {
+    font-size: 20px;
+  }
+
+  .solution-sub {
+    font-size: 13.5px;
+  }
+
+  .solution-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .solution-grid li {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0 0 14px;
+    background: var(--tonal-on-cream);
+  }
+
+  .solution-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 4;
+  }
+
+  .solution-meta {
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 10px;
+  }
+
+  .solution-en {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: var(--burgundy-muted);
+    line-height: 1.3;
+  }
+
+  .solution-ko {
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  .solution-ko small {
+    display: block;
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--burgundy-muted);
+    margin: 3px 0 0;
+    line-height: 1.42;
+  }
+
+  /* 11. 겨울의 향을 담은 아로마무드 — 3열 가로 배치 */
+  .slide--scents {
+    padding: 56px 48px 104px;
+  }
+
+  .slide-frame--scents {
+    gap: 24px;
+  }
+
+  .scent-intro,
+  .scent-closing {
+    font-size: 15px;
+    line-height: 1.86;
+  }
+
+  .scent-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .scent-list li {
+    padding: 22px 22px;
+    gap: 8px;
+  }
+
+  .scent-work {
+    font-size: 18.5px;
+  }
+
+  .scent-note {
+    font-size: 14.5px;
+  }
+
+  /* 12. 크레딧 푸터 */
+  .slide--credits {
+    position: relative;
+    overflow: hidden;
+    padding: 96px 48px 104px;
+  }
+
+  .slide--credits::before {
+    content: '';
+    position: absolute;
+    inset: -30px;
+    background: url('./assets/cover-bg.webp') center bottom / cover no-repeat;
+    opacity: 0.14;
+    filter: blur(36px) saturate(1.08);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide-frame--credits {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 40px 64px;
+    align-items: end;
+  }
+
+  .credit-intro {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    line-height: 1.9;
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgba(252, 231, 202, 0.22);
+  }
+
+  .credit-sections {
+    gap: 24px;
+  }
+
+  .host-logos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .logo-plate {
+    height: 42px;
+    padding: 8px 12px;
+  }
+
+  .credit-team {
+    align-self: end;
+    text-align: right;
+  }
+
+  .team-title {
+    font-size: 26px;
+  }
+
+  .team-members {
+    font-size: 15.5px;
+    margin-top: 12px;
+  }
+}

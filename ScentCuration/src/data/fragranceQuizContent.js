@@ -2,7 +2,14 @@
 /** @typedef {import('../types').Perfume} Perfume */
 /** @typedef {import('../types').TypeCode} TypeCode */
 
-// PLACEHOLDER: 여기의 문구와 질문, 향수 정보를 직접 수정해 사이트 내용을 바꾸세요.
+// <동상이몽> 전시 향 취향 테스트 문구, 8개 질문 및 4개 향 프로필
+// 축 구성:
+// - Axis 1 (Q1~Q4): A(따듯한 온기) ↔ B(서늘하고 맑은 공기)
+// - Axis 2 (Q5~Q8): X(바깥 풍경·빛과 여운) ↔ Y(안온한 쉼·머무름)
+//   AX: 눈 오는 풍경 (따듯한 온기 × 풍경과 여운)
+//   AY: 둥지 (따듯한 온기 × 안온한 쉼)
+//   BX: 나무 그림자 (서늘한 공기 × 풍경과 여운)
+//   BY: 여기서 자고 싶다 (서늘한 공기 × 안온한 쉼)
 const copy = {
   intro: {
     eyebrow: 'FIND YOUR SIGNATURE SCENT',
@@ -33,7 +40,7 @@ const copy = {
     descriptionLine1: '당신의 감각을 따라 발견한',
     descriptionLine2: '하나의 향을 소개합니다.',
     spectrumTitle: 'YOUR SCENT SPECTRUM',
-    axisSummary: 'A/B × X/Y',
+    axisSummary: '',
     restart: '다시 테스트하기',
     returnNotice: '2분 후 처음 화면으로 자동 이동합니다.',
     returnAfterSeconds: 120,
@@ -44,30 +51,63 @@ const copy = {
     matchLabel: 'YOUR MATCH',
     brandLabel: 'AROMA:MOOD',
     noteLabels: ['향의 인상', '분위기', '추천 공간'],
-    imageAlt: '아로마무드 디퓨저 제품 이미지',
+    imageAlt: '전시 작품 및 향기 이미지',
   },
-  // PLACEHOLDER: 공식 상품명에서 연상한 임시 성향 문구입니다. 실제 향료 노트 정보가 확인되면 교체하세요.
   questions: [
-    { axis: 1, text: '은은하고 포근한 화이트 머스크처럼 차분한 분위기의 향을 좋아한다.', left: '차분하고 은은한', right: '개성이 또렷한' },
-    { axis: 1, text: '공간에 향이 살며시 배어드는 느낌보다 처음부터 존재감이 느껴지는 향이 좋다.', left: '가까이 머무는 향', right: '공간을 채우는 향' },
-    { axis: 1, text: '향으로 편안하고 익숙한 무드를 만들고 싶다.', left: '편안한 무드', right: '인상적인 무드' },
-    { axis: 1, text: '향은 나를 조용히 감싸주기보다 취향을 분명하게 보여주면 좋겠다.', left: '부드러운 여운', right: '분명한 존재감' },
-    { axis: 2, text: '에메랄드빛 바다의 산뜻함보다 화이트 머스크와 정원의 포근함에 끌린다.', left: '포근하고 부드러운', right: '맑고 시원한' },
-    { axis: 2, text: '초록 잎과 바다의 청량함보다 머스크와 꽃이 주는 따뜻함을 선호한다.', left: '머스크와 꽃', right: '그린과 아쿠아' },
-    { axis: 2, text: '열린 창으로 들어오는 바람보다 포근하게 감싸는 향이 좋다.', left: '따뜻하고 포근한', right: '가볍고 산뜻한' },
-    { axis: 2, text: '싱그러운 초록빛이나 바다의 맑음보다 부드러운 향의 온기를 더하고 싶다.', left: '부드러운 온기', right: '초록빛 청량함' },
+    { axis: 1, text: '겨울을 떠올릴 때, 더 먼저 마음을 끄는 공기의 온도는 어느 쪽인가요?', left: '따듯한 온기', right: '서늘한 공기' },
+    { axis: 1, text: '찬 바람이 부는 날, 공간에 남기고 싶은 향의 인상은 어떤 느낌인가요?', left: '포근하게 데워주는 향', right: '맑고 상쾌한 향' },
+    { axis: 1, text: '겨울 하루의 끝에서 나에게 더 위로가 되는 감각은 무엇인가요?', left: '부드러운 온기', right: '투명한 청량감' },
+    { axis: 1, text: '지금의 나를 가장 잘 닮은 겨울의 분위기는 어느 쪽에 가깝나요?', left: '온기가 스미는 겨울', right: '공기가 맑은 겨울' },
+    { axis: 2, text: '겨울날 가장 오래 기억에 남는 순간은 어느 장면에 가까운가요?', left: '빛과 풍경이 머무는 거리', right: '고요히 쉬어가는 시간' },
+    { axis: 2, text: '향기를 맡을 때, 어떤 공간을 떠올리는 쪽이 더 편안한가요?', left: '눈이나 숲이 펼쳐진 바깥', right: '나를 감싸는 아늑한 안쪽' },
+    { axis: 2, text: '전시의 여운을 이어간다면, 어떤 리듬의 시간이 더 어울리나요?', left: '천천히 거니는 산책', right: '나른하게 머무는 오후' },
+    { axis: 2, text: '오늘의 겨울을 한 문장으로 남긴다면 어느 쪽에 더 끌리나요?', left: '스며드는 빛과 여운', right: '포근한 쉼과 여백' },
   ],
 }
 
-// PLACEHOLDER: 공식 사이트에서 확인한 상품명과 제품 사진을 연결했습니다.
-// 향 설명과 인상은 공식 노트 정보가 없어 상품명에서 연상한 임시 카피입니다.
 /** @type {Record<TypeCode, Perfume>} */
 const perfumes = {
-  AX: { code: 'AX', name: 'White musk', koreanName: '화이트 머스크', family: 'SOFT · MUSK', notes: ['부드러운 머스크', '깨끗하고 포근함', '침실 · 휴식 공간'], description: '화이트 머스크라는 이름에서 떠오르는 깨끗하고 포근한 인상을 담았습니다. 공간을 차분하게 채우고 싶을 때 어울리는 임시 향 소개입니다.', image: './public/perfumes/white-musk.jpg' },
-  AY: { code: 'AY', name: 'Emerald de ocean', koreanName: '에메랄드 드 오션', family: 'AQUATIC · FRESH', notes: ['맑은 바다의 이미지', '시원하고 투명함', '거실 · 욕실'], description: '에메랄드빛 바다를 연상시키는 맑고 시원한 무드로 구성한 임시 소개입니다. 탁 트이고 산뜻한 공간을 원할 때 어울립니다.', image: './public/perfumes/emerald-de-ocean.jpg' },
-  BX: { code: 'BX', name: 'Secret garden', koreanName: '시크릿 가든', family: 'FLORAL · GARDEN', notes: ['꽃과 잎의 이미지', '부드럽고 화사함', '침실 · 현관'], description: '비밀 정원의 꽃과 잎을 떠올리는 부드럽고 화사한 무드로 쓴 임시 소개입니다. 공간에 은은한 생기를 더하고 싶을 때 어울립니다.', image: './public/perfumes/secret-garden.jpg' },
-  BY: { code: 'BY', name: 'Green chypretic', koreanName: '그린 시프레틱', family: 'GREEN · CHYPRE', notes: ['초록 잎의 이미지', '싱그럽고 깊이 있는 무드', '서재 · 거실'], description: '그린과 시프레라는 이름에서 연상한 싱그럽고 깊이 있는 임시 소개입니다. 차분하면서도 개성 있는 공간을 표현하고 싶을 때 어울립니다.', image: './public/perfumes/green-chypretic.jpg' },
+  AX: {
+    code: 'AX',
+    name: '눈 오는 풍경',
+    koreanName: '눈 오는 풍경',
+    artist: '박혜신',
+    family: '',
+    notes: [],
+    description: '찬 겨울에서도 피어나는 따듯함, 겨울밤의 온기',
+    image: './public/perfumes/snowy-landscape.jpg',
+  },
+  AY: {
+    code: 'AY',
+    name: '둥지(겨울)',
+    koreanName: '둥지(겨울)',
+    artist: '강선아',
+    family: '',
+    notes: [],
+    description: '포근하게 품어주는 겨울, 나를 감싸주는 포근함',
+    image: './public/perfumes/nest.jpg',
+  },
+  BX: {
+    code: 'BX',
+    name: '나무 그림자',
+    koreanName: '나무 그림자',
+    artist: '박혜신',
+    family: '',
+    notes: [],
+    description: '서늘한 공기 사이로 스며드는 빛, 숲의 맑은 공기',
+    image: './public/perfumes/tree-shadow.jpg',
+  },
+  BY: {
+    code: 'BY',
+    name: '여기서 자고 싶다',
+    koreanName: '여기서 자고 싶다',
+    artist: '권한솔',
+    family: '',
+    notes: [],
+    description: '차가운 겨울 속 잠시의 쉼, 나른한 오후의 여백',
+    image: './public/perfumes/want-to-sleep-here.jpg',
+  },
 }
 
 // The page reads this object directly so edits take effect after refresh.
-window.fragranceQuizContent = { copy, perfumes };
+window.fragranceQuizContent = { copy, perfumes }

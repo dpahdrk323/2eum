@@ -1,0 +1,13 @@
+{
+  "name": "2eum-workspace",
+  "private": true,
+  "scripts": {
+    "setup:scent": "npm ci --prefix ScentCuration",
+    "setup:fairy": "npm ci --prefix ChristmasFairy",
+    "setup": "npm run setup:scent && npm run setup:fairy",
+    "dev:scent": "npm run dev --prefix ScentCuration",
+    "build:scent": "npm run build --prefix ScentCuration",
+    "dev:fairy": "npm run dev --prefix ChristmasFairy",
+    "build:fairy": "npm run build --prefix ChristmasFairy"
+  }
+}
