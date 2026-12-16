@@ -233,7 +233,10 @@
     }
     .camera-box video {
       width: 100%;
-      max-height: 260px;
+      max-width: 320px;
+      max-height: 320px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
       object-fit: cover;
       background: #111;
       transform: scaleX(-1);
@@ -358,6 +361,25 @@
         </h2>
 
         <div class="field">
+          <div class="field-head">
+            <span>0. POS 직송 프린터 / COM 포트</span>
+            <button class="btn btn--ghost" id="refreshPrintersBtn" type="button" style="padding:4px 10px;font-size:11.5px;">포트 새로고침</button>
+          </div>
+          <select id="selPrinterTarget">
+            <option value="CPP-1000 Series">CPP-1000 Series (Windows 프린터 기본)</option>
+          </select>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="inpPrinterCustom" type="text" placeholder="직접 입력 (예: CPP-1000 Series 또는 COM3)" style="flex:1;padding:8px 10px;border:1px solid var(--border);background:#fff;font-family:inherit;font-size:13px;" />
+            <select id="selBaudRate" style="width:110px;" title="COM 직접 전송 시 통신 속도(Baud Rate)">
+              <option value="9600">9600</option>
+              <option value="19200" selected>19200</option>
+              <option value="38400">38400</option>
+              <option value="115200">115200</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
           <div class="field-head"><span>1. 출력할 향 선택</span></div>
           <div class="seg-grid" id="perfumeGrid"></div>
         </div>
@@ -377,6 +399,16 @@
             <input id="chkPhotoOnly" type="checkbox" />
             <span>사진만 출력 (텍스트·로고 제외)</span>
           </label>
+          <div style="display:grid;gap:6px;margin-top:6px;">
+            <div class="field-head"><span>2-1. 사진 비율 (카메라 · 출력 공통)</span><span class="field-val" id="valPhotoAspect">1:1</span></div>
+            <select id="selPhotoAspect">
+              <option value="1:1" selected>1:1 정사각형 (추천 · 영수증사진기 비율)</option>
+              <option value="4:3">4:3 가로</option>
+              <option value="3:4">3:4 세로</option>
+              <option value="16:9">16:9 와이드</option>
+              <option value="original">원본 비율 (크롭 없음)</option>
+            </select>
+          </div>
           <div class="camera-box" id="cameraBox" hidden>
             <video id="camVideo" autoplay playsinline muted></video>
             <div class="photo-actions">
@@ -397,29 +429,30 @@
         </div>
 
         <div class="field">
-          <div class="field-head"><span>4. 사진 밝기 (Brightness)</span><span class="field-val" id="valBrightness">+30</span></div>
-          <input id="rngBrightness" type="range" min="-50" max="100" step="2" value="30" />
+          <div class="field-head"><span>4. 사진 밝기 (Brightness)</span><span class="field-val" id="valBrightness">0</span></div>
+          <input id="rngBrightness" type="range" min="-50" max="100" step="2" value="0" />
         </div>
 
         <div class="field">
-          <div class="field-head"><span>4-1. 감열지 감마 보정 (Thermal Gamma · 높을수록 밝음)</span><span class="field-val" id="valGamma">2.0</span></div>
-          <input id="rngGamma" type="range" min="1.0" max="3.2" step="0.1" value="2.0" />
+          <div class="field-head"><span>4-1. 감열지 감마 보정 (Thermal Gamma · 높을수록 밝음)</span><span class="field-val" id="valGamma">2.4</span></div>
+          <input id="rngGamma" type="range" min="1.0" max="3.2" step="0.1" value="2.4" />
         </div>
 
         <div class="field">
-          <div class="field-head"><span>4-2. 암부 뭉개짐 방지 (Shadow Floor · 높을수록 덜 까맘)</span><span class="field-val" id="valShadowFloor">35</span></div>
-          <input id="rngShadowFloor" type="range" min="0" max="100" step="5" value="35" />
+          <div class="field-head"><span>4-2. 암부 뭉개짐 방지 (Shadow Floor · 높을수록 덜 까맘)</span><span class="field-val" id="valShadowFloor">85</span></div>
+          <input id="rngShadowFloor" type="range" min="0" max="120" step="5" value="85" />
         </div>
 
         <div class="field">
-          <div class="field-head"><span>5. 사진 대비 (Contrast)</span><span class="field-val" id="valContrast">0</span></div>
-          <input id="rngContrast" type="range" min="-40" max="60" step="2" value="0" />
+          <div class="field-head"><span>5. 사진 대비 (Contrast)</span><span class="field-val" id="valContrast">+6</span></div>
+          <input id="rngContrast" type="range" min="-40" max="60" step="2" value="6" />
         </div>
 
         <div class="field">
           <div class="field-head"><span>6. 디더링 알고리즘</span></div>
           <select id="selDither">
-            <option value="floydsteinberg" selected>Floyd-Steinberg (정밀 Float32 · 영수증사진기® 스타일 추천)</option>
+            <option value="floydsteinberg" selected>Floyd-Steinberg (CPP-3000 실측 보정 추천)</option>
+            <option value="jarvis">Jarvis-Judice-Ninke (부드러운 12점 오차확산)</option>
             <option value="atkinson">Atkinson (고대비 레트로 점묘)</option>
             <option value="bayer">Bayer 4×4 (규칙 망점)</option>
             <option value="threshold">Threshold (스텐실)</option>
@@ -428,18 +461,28 @@
         </div>
 
         <div class="field">
-          <div class="field-head"><span>6-1. CLAHE 국소 윤곽·명암 보정 (표준 OpenCV 방식)</span><span class="field-val" id="valClahe">1.5</span></div>
-          <input id="rngClahe" type="range" min="0" max="5" step="0.5" value="1.5" />
+          <div class="field-head"><span>6-1. CLAHE 국소 윤곽·명암 보정 (표준 OpenCV 방식)</span><span class="field-val" id="valClahe">0.5</span></div>
+          <input id="rngClahe" type="range" min="0" max="5" step="0.5" value="0.5" />
         </div>
 
         <div class="field">
-          <div class="field-head"><span>6-2. Unsharp Mask 윤곽 선명화</span><span class="field-val" id="valSharpen">0.8</span></div>
-          <input id="rngSharpen" type="range" min="0" max="2" step="0.2" value="0.8" />
+          <div class="field-head"><span>6-2. Unsharp Mask 선명화 (톤 보정 후 적용)</span><span class="field-val" id="valSharpen">1.4</span></div>
+          <input id="rngSharpen" type="range" min="0" max="3" step="0.2" value="1.4" />
         </div>
 
         <div class="field">
-          <div class="field-head"><span>7. 좌우 여백 (Inset px)</span><span class="field-val" id="valInset">20px</span></div>
-          <input id="rngInset" type="range" min="8" max="44" step="2" value="20" />
+          <div class="field-head"><span>6-3. 윤곽선 강조 (Sobel Contour · 눈/코/입/턱선)</span><span class="field-val" id="valContour">0.35</span></div>
+          <input id="rngContour" type="range" min="0" max="1" step="0.05" value="0.35" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>7. 좌우 여백 (Inset px)</span><span class="field-val" id="valInset">6px</span></div>
+          <input id="rngInset" type="range" min="0" max="44" step="2" value="6" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>7-0. 좌우 중심 보정 (Offset X · +우측 / -좌측)</span><span class="field-val" id="valOffsetX">+6px</span></div>
+          <input id="rngOffsetX" type="range" min="-24" max="24" step="2" value="6" />
         </div>
 
         <div class="field">
@@ -448,13 +491,13 @@
         </div>
 
         <div class="field">
-          <div class="field-head"><span>7-2. 하단 여백 (Bottom Margin px)</span><span class="field-val" id="valBottomMargin">0px</span></div>
-          <input id="rngBottomMargin" type="range" min="0" max="120" step="4" value="0" />
+          <div class="field-head"><span>7-2. 하단 여백 (Bottom Margin px)</span><span class="field-val" id="valBottomMargin">8px</span></div>
+          <input id="rngBottomMargin" type="range" min="0" max="120" step="4" value="8" />
         </div>
 
         <div class="field">
-          <div class="field-head"><span>7-3. 하단 커터 컷팅 전 줄바꿈 (Feed Lines)</span><span class="field-val" id="valFeedLines">2줄</span></div>
-          <input id="rngFeedLines" type="range" min="0" max="8" step="1" value="2" />
+          <div class="field-head"><span>7-3. 하단 커터 컷팅 전 줄바꿈 (Feed Lines)</span><span class="field-val" id="valFeedLines">3줄</span></div>
+          <input id="rngFeedLines" type="range" min="0" max="8" step="1" value="3" />
         </div>
 
         <div class="field">
@@ -544,25 +587,30 @@
       const perfumes = (window.fragranceQuizContent && window.fragranceQuizContent.perfumes) || fallbackPerfumes;
       const typeKeys = Object.keys(perfumes);
 
-      const PRINT_CONFIG_KEY = 'scentCuration_printConfig_v4';
+      const PRINT_CONFIG_KEY = 'scentCuration_printConfig_v11';
       const state = {
         typeKey: typeKeys[0],
         rawPhoto: null, // HTMLCanvasElement | null
         photoLabel: '없음 (텍스트만)',
         photoOnly: false,
+        photoAspect: '1:1',
         textThreshold: 140,
         logoThreshold: 210,
         brightness: 0,
-        gamma: 1.55,
-        shadowFloor: 0,
-        contrast: 8,
-        claheClip: 1.5,
-        sharpen: 0.6,
+        gamma: 2.4,
+        shadowFloor: 85,
+        contrast: 6,
+        claheClip: 0.5,
+        sharpen: 1.4,
+        contour: 0.35,
         ditherMode: 'floydsteinberg',
-        inset: 20,
+        printerTarget: 'CPP-1000 Series',
+        baudRate: 19200,
+        inset: 6,
+        offsetX: 6,
         topMargin: 0,
-        bottomMargin: 0,
-        feedBeforeCut: 2,
+        bottomMargin: 8,
+        feedBeforeCut: 3,
         fontScale: 0.95,
       };
 
@@ -703,7 +751,11 @@
         e.target.value = '';
       });
 
-      // Sliders
+      // Sliders & Printer target
+      const selPrinterTarget = document.getElementById('selPrinterTarget');
+      const inpPrinterCustom = document.getElementById('inpPrinterCustom');
+      const selBaudRate = document.getElementById('selBaudRate');
+      const selPhotoAspect = document.getElementById('selPhotoAspect');
       const rngTextThreshold = document.getElementById('rngTextThreshold');
       const rngLogoThreshold = document.getElementById('rngLogoThreshold');
       const rngBrightness = document.getElementById('rngBrightness');
@@ -712,15 +764,33 @@
       const rngContrast = document.getElementById('rngContrast');
       const rngClahe = document.getElementById('rngClahe');
       const rngSharpen = document.getElementById('rngSharpen');
+      const rngContour = document.getElementById('rngContour');
       const chkPhotoOnly = document.getElementById('chkPhotoOnly');
       const selDither = document.getElementById('selDither');
       const rngInset = document.getElementById('rngInset');
+      const rngOffsetX = document.getElementById('rngOffsetX');
       const rngTopMargin = document.getElementById('rngTopMargin');
       const rngBottomMargin = document.getElementById('rngBottomMargin');
       const rngFeedLines = document.getElementById('rngFeedLines');
       const rngScale = document.getElementById('rngScale');
 
+      function applyCameraAspectPreview() {
+        const aspect = state.photoAspect || '1:1';
+        if (aspect === 'original') {
+          camVideo.style.aspectRatio = 'auto';
+        } else {
+          camVideo.style.aspectRatio = aspect.replace(':', ' / ');
+        }
+      }
+
       function syncInputsFromState() {
+        inpPrinterCustom.value = state.printerTarget || 'CPP-1000 Series';
+        selBaudRate.value = String(state.baudRate || 19200);
+        if (Array.from(selPrinterTarget.options).some((o) => o.value === state.printerTarget)) {
+          selPrinterTarget.value = state.printerTarget;
+        }
+        selPhotoAspect.value = state.photoAspect || '1:1';
+        applyCameraAspectPreview();
         rngTextThreshold.value = String(state.textThreshold);
         rngLogoThreshold.value = String(state.logoThreshold);
         rngBrightness.value = String(state.brightness);
@@ -729,8 +799,10 @@
         rngContrast.value = String(state.contrast);
         rngClahe.value = String(state.claheClip);
         rngSharpen.value = String(state.sharpen);
+        rngContour.value = String(state.contour);
         selDither.value = state.ditherMode;
         rngInset.value = String(state.inset);
+        rngOffsetX.value = String(state.offsetX);
         rngTopMargin.value = String(state.topMargin);
         rngBottomMargin.value = String(state.bottomMargin);
         rngFeedLines.value = String(state.feedBeforeCut);
@@ -740,6 +812,7 @@
       let autoSaveTimer = null;
       function buildCurrentConfig() {
         return {
+          photoAspect: state.photoAspect,
           textThreshold: state.textThreshold,
           logoThreshold: state.logoThreshold,
           brightness: state.brightness,
@@ -748,8 +821,12 @@
           contrast: state.contrast,
           claheClip: state.claheClip,
           sharpen: state.sharpen,
+          contour: state.contour,
           ditherMode: state.ditherMode,
+          printerTarget: state.printerTarget,
+          baudRate: state.baudRate,
           inset: state.inset,
+          offsetX: state.offsetX,
           topMargin: state.topMargin,
           bottomMargin: state.bottomMargin,
           feedBeforeCut: state.feedBeforeCut,
@@ -785,6 +862,63 @@
         autoSaveTimer = setTimeout(() => { void saveConfigToSite(false); }, 250);
       }
 
+      async function loadPrintersAndPorts() {
+        try {
+          const res = await fetch('/api/printers', { cache: 'no-store' });
+          if (!res.ok) return;
+          const info = await res.json();
+          const current = state.printerTarget || info.defaultPrinter || 'CPP-1000 Series';
+          selPrinterTarget.innerHTML = '';
+          const addOpt = (value, label) => {
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.textContent = label;
+            selPrinterTarget.appendChild(opt);
+          };
+          (info.printers || []).forEach((p) => {
+            addOpt(p.name, `[프린터] ${p.name} (${p.port || '자동'})`);
+          });
+          (info.comPorts || []).forEach((com) => {
+            addOpt(com, `[COM 직접전송] ${com}`);
+          });
+          if (!Array.from(selPrinterTarget.options).some((o) => o.value === current)) {
+            addOpt(current, `[지정됨] ${current}`);
+          }
+          selPrinterTarget.value = current;
+          inpPrinterCustom.value = current;
+        } catch {}
+      }
+
+      selPrinterTarget.addEventListener('change', () => {
+        state.printerTarget = selPrinterTarget.value;
+        inpPrinterCustom.value = state.printerTarget;
+        renderAll();
+        scheduleAutoSave();
+      });
+      inpPrinterCustom.addEventListener('input', () => {
+        const val = inpPrinterCustom.value.trim();
+        if (val) {
+          state.printerTarget = val;
+          renderAll();
+          scheduleAutoSave();
+        }
+      });
+      selBaudRate.addEventListener('change', () => {
+        state.baudRate = Number(selBaudRate.value) || 19200;
+        renderAll();
+        scheduleAutoSave();
+      });
+      document.getElementById('refreshPrintersBtn').addEventListener('click', () => {
+        void loadPrintersAndPorts();
+      });
+
+      selPhotoAspect.addEventListener('change', () => {
+        state.photoAspect = selPhotoAspect.value;
+        applyCameraAspectPreview();
+        renderAll();
+        scheduleAutoSave();
+      });
+
       const bindSlider = (el, key) => {
         el.addEventListener('input', () => {
           state[key] = Number(el.value);
@@ -800,7 +934,9 @@
       bindSlider(rngContrast, 'contrast');
       bindSlider(rngClahe, 'claheClip');
       bindSlider(rngSharpen, 'sharpen');
+      bindSlider(rngContour, 'contour');
       bindSlider(rngInset, 'inset');
+      bindSlider(rngOffsetX, 'offsetX');
       bindSlider(rngTopMargin, 'topMargin');
       bindSlider(rngBottomMargin, 'bottomMargin');
       bindSlider(rngFeedLines, 'feedBeforeCut');
@@ -816,19 +952,22 @@
       });
 
       document.getElementById('resetBtn').addEventListener('click', () => {
+        state.photoAspect = '1:1';
         state.textThreshold = 140;
         state.logoThreshold = 210;
         state.brightness = 0;
-        state.gamma = 1.55;
-        state.shadowFloor = 0;
-        state.contrast = 8;
-        state.claheClip = 1.5;
-        state.sharpen = 0.6;
+        state.gamma = 2.4;
+        state.shadowFloor = 85;
+        state.contrast = 6;
+        state.claheClip = 0.5;
+        state.sharpen = 1.4;
+        state.contour = 0.35;
         state.ditherMode = 'floydsteinberg';
-        state.inset = 20;
+        state.inset = 6;
+        state.offsetX = 6;
         state.topMargin = 0;
-        state.bottomMargin = 0;
-        state.feedBeforeCut = 2;
+        state.bottomMargin = 8;
+        state.feedBeforeCut = 3;
         state.fontScale = 0.95;
         syncInputsFromState();
         renderAll();
@@ -852,6 +991,9 @@
           } catch {}
         }
         if (cfg && typeof cfg === 'object') {
+          if (typeof cfg.photoAspect === 'string' && ['1:1', '4:3', '3:4', '16:9', 'original'].includes(cfg.photoAspect)) {
+            state.photoAspect = cfg.photoAspect;
+          }
           if (typeof cfg.textThreshold === 'number') state.textThreshold = cfg.textThreshold;
           if (typeof cfg.logoThreshold === 'number') state.logoThreshold = cfg.logoThreshold;
           if (typeof cfg.brightness === 'number') state.brightness = cfg.brightness;
@@ -860,10 +1002,14 @@
           if (typeof cfg.contrast === 'number') state.contrast = cfg.contrast;
           if (typeof cfg.claheClip === 'number') state.claheClip = cfg.claheClip;
           if (typeof cfg.sharpen === 'number') state.sharpen = cfg.sharpen;
-          if (typeof cfg.ditherMode === 'string' && ['atkinson', 'floydsteinberg', 'bayer', 'threshold', 'grayscale'].includes(cfg.ditherMode)) {
+          if (typeof cfg.contour === 'number') state.contour = cfg.contour;
+          if (typeof cfg.ditherMode === 'string' && ['jarvis', 'atkinson', 'floydsteinberg', 'bayer', 'threshold', 'grayscale'].includes(cfg.ditherMode)) {
             state.ditherMode = cfg.ditherMode;
           }
+          if (typeof cfg.printerTarget === 'string' && cfg.printerTarget.trim()) state.printerTarget = cfg.printerTarget.trim();
+          if (typeof cfg.baudRate === 'number' && cfg.baudRate > 0) state.baudRate = cfg.baudRate;
           if (typeof cfg.inset === 'number') state.inset = cfg.inset;
+          if (typeof cfg.offsetX === 'number') state.offsetX = cfg.offsetX;
           if (typeof cfg.topMargin === 'number') state.topMargin = cfg.topMargin;
           if (typeof cfg.bottomMargin === 'number') state.bottomMargin = cfg.bottomMargin;
           if (typeof cfg.feedBeforeCut === 'number') state.feedBeforeCut = cfg.feedBeforeCut;
@@ -906,15 +1052,18 @@
           const encoder = new Encoder({
             language: 'esc-pos',
             imageMode: 'raster',
-            feedBeforeCut: state.feedBeforeCut,
+            feedBeforeCut: 0,
           });
-          // printCanvas is already 1-bit binarized (text/logo + CanvasDither photo) and width/height are multiples of 8
-          const encoded = encoder
+          // printCanvas is already 1-bit binarized (text/logo + Float32 dithered photo) and width/height are multiples of 8
+          // Use explicit newline + raw GS V 0 (no trailing LF/CR after cut, preventing extra top margin on the next receipt)
+          encoder
             .initialize()
             .align('center')
-            .image(canvas, canvas.width, canvas.height, 'threshold', 128)
-            .cut('partial')
-            .encode();
+            .image(canvas, canvas.width, canvas.height, 'threshold', 128);
+          if (state.feedBeforeCut > 0) {
+            encoder.newline(state.feedBeforeCut);
+          }
+          const encoded = encoder.raw([0x1d, 0x56, 0x00]).encode();
           if (forceAtkinson) {
             state.ditherMode = prevMode;
             renderAll();
@@ -923,7 +1072,11 @@
           const res = await fetch('/api/print-raw', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ rawEscPosBase64 }),
+            body: JSON.stringify({
+              rawEscPosBase64,
+              printerName: state.printerTarget,
+              baudRate: state.baudRate,
+            }),
           });
           const data = await res.json();
           if (res.ok && data.ok) {
@@ -1032,15 +1185,62 @@
         return out;
       }
 
-      // Industry-standard photo pipeline: Grayscale -> CLAHE -> Unsharp Mask -> Thermal Gamma & Shadow Lift -> B/C -> CanvasDither
-      function ditherPhoto(source, targetWidth, brightness, contrast, claheClip, sharpen, mode, gamma = 2.0, shadowFloor = 35) {
+      // Sobel edge-based contour darkening: sharpens eyes, eyebrows, nose, lips & jawline without darkening flat skin
+      function applySobelContour(srcLum, tonedLum, w, h, strength) {
+        if (strength <= 0) return tonedLum;
+        const out = new Float32Array(w * h);
+        for (let y = 0; y < h; y += 1) {
+          for (let x = 0; x < w; x += 1) {
+            const idx = y * w + x;
+            if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+              out[idx] = tonedLum[idx];
+              continue;
+            }
+            const tl = srcLum[idx - w - 1], tc = srcLum[idx - w], tr = srcLum[idx - w + 1];
+            const ml = srcLum[idx - 1],                           mr = srcLum[idx + 1];
+            const bl = srcLum[idx + w - 1], bc = srcLum[idx + w], br = srcLum[idx + w + 1];
+            const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+            const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+            const mag = Math.sqrt(gx * gx + gy * gy) * 0.25;
+            // Ignore tiny sensor noise (< 14), darken real edges proportionally
+            const edge = Math.max(0, mag - 14);
+            out[idx] = Math.max(0, tonedLum[idx] - edge * strength * 1.4);
+          }
+        }
+        return out;
+      }
+
+      function getAspectRatioValue(aspect) {
+        if (aspect === '1:1') return 1;
+        if (aspect === '4:3') return 4 / 3;
+        if (aspect === '3:4') return 3 / 4;
+        if (aspect === '16:9') return 16 / 9;
+        return null;
+      }
+
+      // Industry-standard photo pipeline: Center-Crop Aspect -> Grayscale -> CLAHE -> Thermal Gamma & Shadow Lift -> Post-Tone Unsharp & Sobel Contour -> Float32 Dither
+      function ditherPhoto(source, targetWidth, brightness, contrast, claheClip, sharpen, mode, gamma = 2.4, shadowFloor = 85, contour = 0.35, photoAspect = '1:1') {
+        const srcW = source.width;
+        const srcH = source.height;
+        const ratio = getAspectRatioValue(photoAspect);
+        let sx = 0, sy = 0, sw = srcW, sh = srcH;
+        if (ratio !== null) {
+          const srcRatio = srcW / srcH;
+          if (srcRatio > ratio) {
+            sw = srcH * ratio;
+            sx = (srcW - sw) / 2;
+          } else {
+            sh = srcW / ratio;
+            sy = (srcH - sh) / 2;
+          }
+        }
         const w = targetWidth;
-        const h = Math.max(1, Math.round((source.height / source.width) * w));
+        const h = Math.max(1, Math.round((sh / sw) * w));
         const work = document.createElement('canvas');
         work.width = w;
         work.height = h;
         const wctx = work.getContext('2d');
-        wctx.drawImage(source, 0, 0, w, h);
+        wctx.drawImage(source, sx, sy, sw, sh, 0, 0, w, h);
         const image = wctx.getImageData(0, 0, w, h);
         const data = image.data;
 
@@ -1048,37 +1248,64 @@
         for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
           lum[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
         }
+        const origLum = new Float32Array(lum);
 
-        // 1. Standard CLAHE: restores local facial contours & contrast even in backlit rooms
+        // 1. Standard CLAHE: restores local facial contrast
         if (claheClip > 0) {
           lum = applyCLAHE(lum, w, h, claheClip, 6, 6);
         }
 
-        // 2. Standard Unsharp Mask: sharpens eyes, eyebrows, nose, lips & hair outline
-        if (sharpen > 0) {
-          lum = applyUnsharpMask(lum, w, h, sharpen);
-        }
-
-        // 3. Thermal Dot-Gain Compensation (Gamma Lift + Shadow Floor) + Linear Brightness/Contrast
+        // 2. Thermal Dot-Gain Compensation (Gamma Lift + Shadow Floor) + Linear Brightness/Contrast
         const safeGamma = Math.max(0.5, gamma);
         const floor = Math.max(0, Math.min(140, shadowFloor));
         const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
-        for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+        let toned = new Float32Array(w * h);
+        for (let p = 0; p < lum.length; p += 1) {
           const norm = Math.max(0, Math.min(1, lum[p] / 255));
           const lifted = Math.pow(norm, 1 / safeGamma) * 255;
           const bc = factor * (lifted - 128) + 128 + brightness;
           const floored = floor + (Math.max(0, Math.min(255, bc)) / 255) * (255 - floor);
-          const v = Math.max(0, Math.min(255, Math.round(floored)));
+          toned[p] = Math.max(0, Math.min(255, floored));
+        }
+
+        // 3. Post-tone Unsharp Mask + Sobel Contour so crisp dark outlines are NOT washed out by Gamma/ShadowFloor
+        if (sharpen > 0) {
+          toned = applyUnsharpMask(toned, w, h, sharpen);
+        }
+        if (contour > 0) {
+          toned = applySobelContour(origLum, toned, w, h, contour);
+        }
+
+        for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+          const v = Math.max(0, Math.min(255, Math.round(toned[p])));
           data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
         }
 
-        // 4. Precision Float32 Serpentine dithering (avoids canvas-dither's Math.floor/Uint8 dark bias)
+        // 4. Precision Float32 dithering (45-deg fine halftone, Jarvis, Serpentine Floyd-Steinberg, Atkinson, Bayer)
         if (mode !== 'grayscale') {
           const buf = new Float32Array(w * h);
           for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
             buf[p] = data[i];
           }
-          if (mode === 'threshold') {
+          if (mode === 'halftone45') {
+            // Classic 45-degree fine dispersed halftone (matches commercial receipt photo booths: crisp dots, zero streaks)
+            const freq = 0.42; // ~4.7px cell at 203 DPI (~43 LPI clean fine halftone)
+            const cosA = 0.70710678;
+            const sinA = 0.70710678;
+            for (let y = 0; y < h; y += 1) {
+              for (let x = 0; x < w; x += 1) {
+                const rx = (x * cosA - y * sinA) * freq;
+                const ry = (x * sinA + y * cosA) * freq;
+                // Smooth circular/diamond 45-degree spot function in [0..1]
+                const spot = (Math.cos(rx * Math.PI) * Math.cos(ry * Math.PI) + 1) * 0.5;
+                const thresh = spot * 246 + 4;
+                const idx = y * w + x;
+                const v = buf[idx] < thresh ? 0 : 255;
+                const i = idx * 4;
+                data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+              }
+            }
+          } else if (mode === 'threshold') {
             for (let p = 0; p < buf.length; p += 1) {
               const v = buf[p] < 128 ? 0 : 255;
               const i = p * 4;
@@ -1117,7 +1344,12 @@
                 const err = oldVal - nextVal;
                 const i = idx * 4;
                 data[i] = nextVal; data[i + 1] = nextVal; data[i + 2] = nextVal; data[i + 3] = 255;
-                if (mode === 'atkinson') {
+                if (mode === 'jarvis') {
+                  const d = err / 48;
+                  spread(x + dir, y, d * 7); spread(x + 2 * dir, y, d * 5);
+                  spread(x - 2 * dir, y + 1, d * 3); spread(x - dir, y + 1, d * 5); spread(x, y + 1, d * 7); spread(x + dir, y + 1, d * 5); spread(x + 2 * dir, y + 1, d * 3);
+                  spread(x - 2 * dir, y + 2, d * 1); spread(x - dir, y + 2, d * 3); spread(x, y + 2, d * 5); spread(x + dir, y + 2, d * 3); spread(x + 2 * dir, y + 2, d * 1);
+                } else if (mode === 'atkinson') {
                   const part = err / 8;
                   spread(x + dir, y, part);
                   spread(x + 2 * dir, y, part);
@@ -1126,7 +1358,6 @@
                   spread(x + dir, y + 1, part);
                   spread(x, y + 2, part);
                 } else {
-                  // Serpentine Floyd-Steinberg (100% error diffusion — smooth continuous gray like 영수증사진기®)
                   spread(x + dir, y, (err * 7) / 16);
                   spread(x - dir, y + 1, (err * 3) / 16);
                   spread(x, y + 1, (err * 5) / 16);
@@ -1157,20 +1388,21 @@
         return lines;
       }
 
-      function drawRule(ctx, y, inset, width) {
+      function drawRule(ctx, y, leftX, rightX) {
         ctx.save();
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 6]);
         ctx.beginPath();
-        ctx.moveTo(inset, y);
-        ctx.lineTo(width - inset, y);
+        ctx.moveTo(leftX, y);
+        ctx.lineTo(rightX, y);
         ctx.stroke();
         ctx.restore();
       }
 
       function renderAll() {
         document.getElementById('photoStatus').textContent = state.photoLabel;
+        document.getElementById('valPhotoAspect').textContent = state.photoAspect === 'original' ? '원본' : state.photoAspect;
         document.getElementById('valTextThreshold').textContent = String(state.textThreshold);
         document.getElementById('valLogoThreshold').textContent = String(state.logoThreshold);
         document.getElementById('valBrightness').textContent = (state.brightness >= 0 ? '+' : '') + state.brightness;
@@ -1179,21 +1411,26 @@
         document.getElementById('valContrast').textContent = (state.contrast >= 0 ? '+' : '') + state.contrast;
         document.getElementById('valClahe').textContent = state.claheClip > 0 ? state.claheClip.toFixed(1) : 'OFF';
         document.getElementById('valSharpen').textContent = state.sharpen > 0 ? state.sharpen.toFixed(1) : 'OFF';
+        document.getElementById('valContour').textContent = state.contour > 0 ? state.contour.toFixed(2) : 'OFF';
         document.getElementById('valInset').textContent = state.inset + 'px';
+        document.getElementById('valOffsetX').textContent = (state.offsetX >= 0 ? '+' : '') + state.offsetX + 'px';
         document.getElementById('valTopMargin').textContent = state.topMargin + 'px';
         document.getElementById('valBottomMargin').textContent = state.bottomMargin + 'px';
         document.getElementById('valFeedLines').textContent = state.feedBeforeCut + '줄';
         document.getElementById('valScale').textContent = Math.round(state.fontScale * 100) + '%';
 
         document.getElementById('presetSummary').textContent =
-          `textThreshold=${state.textThreshold} | logoThreshold=${state.logoThreshold} | brightness=${state.brightness} | gamma=${state.gamma} | shadowFloor=${state.shadowFloor} | contrast=${state.contrast} | clahe=${state.claheClip} | sharpen=${state.sharpen} | dither=${state.ditherMode} | inset=${state.inset} | topMargin=${state.topMargin} | bottomMargin=${state.bottomMargin} | feedBeforeCut=${state.feedBeforeCut} | fontScale=${state.fontScale}`;
+          `printer=${state.printerTarget} (${state.baudRate}) | aspect=${state.photoAspect} | textThreshold=${state.textThreshold} | logoThreshold=${state.logoThreshold} | brightness=${state.brightness} | gamma=${state.gamma} | shadowFloor=${state.shadowFloor} | contrast=${state.contrast} | clahe=${state.claheClip} | sharpen=${state.sharpen} | contour=${state.contour} | dither=${state.ditherMode} | inset=${state.inset} | offsetX=${state.offsetX} | topMargin=${state.topMargin} | bottomMargin=${state.bottomMargin} | feedBeforeCut=${state.feedBeforeCut} | fontScale=${state.fontScale}`;
 
         const perfume = perfumes[state.typeKey];
         const width = 576;
         const inset = state.inset;
         const textWidth = width - inset * 2;
+        const leftX = Math.max(0, Math.min(width - textWidth, inset + state.offsetX));
+        const rightX = leftX + textWidth;
+        const centerX = leftX + textWidth / 2;
         const photo = state.rawPhoto
-          ? ditherPhoto(state.rawPhoto, textWidth, state.brightness, state.contrast, state.claheClip, state.sharpen, state.ditherMode, state.gamma, state.shadowFloor)
+          ? ditherPhoto(state.rawPhoto, textWidth, state.brightness, state.contrast, state.claheClip, state.sharpen, state.ditherMode, state.gamma, state.shadowFloor, state.contour, state.photoAspect)
           : null;
         const topPadding = state.topMargin;
         const bottomPadding = state.bottomMargin;
@@ -1222,7 +1459,7 @@
           ? Math.round((logoImage.naturalHeight / logoImage.naturalWidth) * logoWidth)
           : 34;
 
-        const photoScale = photo ? Math.min(textWidth / photo.width, 660 / photo.height) : 0;
+        const photoScale = photo ? textWidth / photo.width : 0;
         const photoWidth = photo ? Math.round(photo.width * photoScale) : 0;
         const photoHeight = photo ? Math.round(photo.height * photoScale) : 0;
 
@@ -1236,7 +1473,7 @@
           ctx.fillRect(0, 0, width, height);
           ctx.save();
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(photo, Math.round((width - photoWidth) / 2), topPadding, photoWidth, photoHeight);
+          ctx.drawImage(photo, Math.round(centerX - photoWidth / 2), topPadding, photoWidth, photoHeight);
           ctx.restore();
           const url = canvas.toDataURL('image/png');
           document.getElementById('previewImg').src = url;
@@ -1279,31 +1516,31 @@
 
         let y = topPadding;
         ctx.font = `600 ${labelSz}px "DM Sans", sans-serif`;
-        ctx.fillText('PERSONAL SCENT RECEIPT', width / 2, y);
+        ctx.fillText('PERSONAL SCENT RECEIPT', centerX, y);
 
         let photoTopY = 0;
         if (photo) {
           y += labelSz + 20;
           photoTopY = y;
           y += photoHeight + 24;
-          drawRule(ctx, y, inset, width);
+          drawRule(ctx, y, leftX, rightX);
           y += 24;
         } else {
           y += labelSz + 20;
-          drawRule(ctx, y, inset, width);
+          drawRule(ctx, y, leftX, rightX);
           y += 24;
         }
 
         ctx.font = `600 ${labelSz}px "DM Sans", sans-serif`;
-        ctx.fillText('YOUR MATCH', width / 2, y);
+        ctx.fillText('YOUR MATCH', centerX, y);
         y += labelSz + 20;
 
         ctx.font = `700 ${titleSz}px "Gowun Batang", serif`;
-        ctx.fillText(perfumeDisplayName, width / 2, y);
+        ctx.fillText(perfumeDisplayName, centerX, y);
         if (artistCredit) {
           y += titleSz + 14;
           ctx.font = `700 ${artistSz}px "Gowun Batang", serif`;
-          ctx.fillText(artistCredit, width / 2, y);
+          ctx.fillText(artistCredit, centerX, y);
           y += artistSz + 22;
         } else {
           y += titleSz + 24;
@@ -1311,25 +1548,25 @@
 
         ctx.font = descriptionFont;
         for (const line of descriptionLines) {
-          ctx.fillText(line, width / 2, y);
+          ctx.fillText(line, centerX, y);
           y += descLH;
         }
 
         y += 18;
-        drawRule(ctx, y, inset, width);
+        drawRule(ctx, y, leftX, rightX);
         y += 24;
 
         ctx.font = `600 ${labelSz}px "DM Sans", "Gowun Batang", sans-serif`;
         ctx.fillText(
           new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date()),
-          width / 2,
+          centerX,
           y,
         );
         y += labelSz + 16;
 
         ctx.font = footerMessageFont;
         for (let i = 0; i < footerMessageLines.length; i++) {
-          ctx.fillText(footerMessageLines[i], width / 2, y);
+          ctx.fillText(footerMessageLines[i], centerX, y);
           y += i < footerMessageLines.length - 1 ? footerLH : footerSz + 2;
         }
 
@@ -1362,16 +1599,16 @@
             lp[i] = v; lp[i + 1] = v; lp[i + 2] = v; lp[i + 3] = 255;
           }
           lctx.putImageData(ldata, 0, 0);
-          ctx.drawImage(lc, Math.round((width - logoWidth) / 2), logoTopY);
+          ctx.drawImage(lc, Math.round(centerX - logoWidth / 2), logoTopY);
         } else {
           ctx.font = `700 ${Math.round(32 * s)}px "DM Sans", sans-serif`;
-          ctx.fillText('AROMA:MOOD', width / 2, logoTopY);
+          ctx.fillText('AROMA:MOOD', centerX, logoTopY);
         }
 
         if (photo) {
           ctx.save();
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(photo, Math.round((width - photoWidth) / 2), photoTopY, photoWidth, photoHeight);
+          ctx.drawImage(photo, Math.round(centerX - photoWidth / 2), photoTopY, photoWidth, photoHeight);
           ctx.restore();
         }
 
@@ -1381,7 +1618,7 @@
         document.getElementById('dimMeta').textContent = `${width} × ${height} px`;
       }
 
-      loadSavedConfig();
+      loadSavedConfig().then(() => loadPrintersAndPorts());
 
       if (sessionStorage.getItem(SESSION_KEY) === '1') {
         unlock();

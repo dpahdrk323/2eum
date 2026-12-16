@@ -84,19 +84,31 @@ function buildEscPosRaster(width, height, packedBitmap, feedLines = 4) {
   // Feed paper past cutter blade: ESC d n
   const safeFeed = Math.max(0, Math.min(12, Math.round(feedLines)));
   chunks.push(Buffer.from([0x1b, 0x64, safeFeed]));
-  // Partial cut: GS V 66 0
-  chunks.push(Buffer.from([0x1d, 0x56, 0x42, 0x00]));
+  // Full cut: GS V 65 0 (0x1D 0x56 0x41 0x00)
+  chunks.push(Buffer.from([0x1d, 0x56, 0x41, 0x00]));
   return Buffer.concat(chunks);
 }
 
-function sendRawToWindowsPrinter(printerName, rawBuf) {
+function sendRawToWindowsPrinter(printerName, rawBuf, baudRate = 19200) {
   return new Promise((resolve, reject) => {
     const tmpFile = path.join(os.tmpdir(), `scent-escpos-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.bin`);
     fs.writeFileSync(tmpFile, rawBuf);
     execFile(
       'powershell.exe',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', rawHelperPs1, '-PrinterName', printerName, '-FilePath', tmpFile],
-      { timeout: 15000 },
+      [
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        rawHelperPs1,
+        '-PrinterName',
+        printerName,
+        '-FilePath',
+        tmpFile,
+        '-BaudRate',
+        String(baudRate || 19200),
+      ],
+      { timeout: 20000 },
       (err, stdout, stderr) => {
         try { fs.unlinkSync(tmpFile); } catch {}
         if (err) {
@@ -107,6 +119,41 @@ function sendRawToWindowsPrinter(printerName, rawBuf) {
       },
     );
   });
+}
+
+function listWindowsPrintersAndPorts() {
+  return new Promise((resolve) => {
+    const ps = [
+      '$printers = @(Get-Printer -ErrorAction SilentlyContinue | ForEach-Object { @{ name = $_.Name; port = $_.PortName } })',
+      '$coms = @([System.IO.Ports.SerialPort]::GetPortNames() | Sort-Object)',
+      '@{ printers = $printers; comPorts = $coms } | ConvertTo-Json -Depth 4 -Compress',
+    ].join('; ');
+    execFile('powershell.exe', ['-NoProfile', '-Command', ps], { timeout: 8000 }, (err, stdout) => {
+      if (err || !stdout) {
+        resolve({ printers: [], comPorts: [], defaultPrinter: defaultPrinterName });
+        return;
+      }
+      try {
+        const parsed = JSON.parse(stdout.trim());
+        resolve({
+          printers: Array.isArray(parsed.printers) ? parsed.printers : parsed.printers ? [parsed.printers] : [],
+          comPorts: Array.isArray(parsed.comPorts) ? parsed.comPorts : parsed.comPorts ? [parsed.comPorts] : [],
+          defaultPrinter: defaultPrinterName,
+        });
+      } catch {
+        resolve({ printers: [], comPorts: [], defaultPrinter: defaultPrinterName });
+      }
+    });
+  });
+}
+
+function readSavedPrintConfig() {
+  try {
+    if (fs.existsSync(printConfigPath)) {
+      return JSON.parse(fs.readFileSync(printConfigPath, 'utf8'));
+    }
+  } catch {}
+  return null;
 }
 
 function readJsonBody(req, maxBytes = 4 * 1024 * 1024) {
@@ -136,11 +183,23 @@ function readJsonBody(req, maxBytes = 4 * 1024 * 1024) {
 const server = http.createServer(async (req, res) => {
   const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
 
+  // List available Windows printers & COM ports for Admin port selector
+  if (cleanUrl === '/api/printers' && req.method === 'GET') {
+    const info = await listWindowsPrintersAndPorts();
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(info));
+    return;
+  }
+
   // Direct 1:1 ESC/POS RAW thermal printing endpoint
   if (cleanUrl === '/api/print-raw' && req.method === 'POST') {
     try {
       const payload = await readJsonBody(req);
-      const printerName = String(payload.printerName || defaultPrinterName);
+      const savedCfg = readSavedPrintConfig();
+      const printerName = String(
+        payload.printerName || (savedCfg && savedCfg.printerTarget) || defaultPrinterName,
+      ).trim();
+      const baudRate = Number(payload.baudRate || (savedCfg && savedCfg.baudRate) || 19200);
       let rawEscPos;
       if (payload.rawEscPosBase64) {
         // Pre-encoded ESC/POS bytes from @point-of-sale/receipt-printer-encoder
@@ -158,9 +217,9 @@ const server = http.createServer(async (req, res) => {
         const packed = Buffer.from(bitsBase64, 'base64');
         rawEscPos = buildEscPosRaster(width, height, packed, feedLines);
       }
-      await sendRawToWindowsPrinter(printerName, rawEscPos);
+      await sendRawToWindowsPrinter(printerName, rawEscPos, baudRate);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: true, bytes: rawEscPos.length, printer: printerName }));
+      res.end(JSON.stringify({ ok: true, bytes: rawEscPos.length, printer: printerName, baudRate }));
     } catch (err) {
       console.error('[print-raw error]', err.message);
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
