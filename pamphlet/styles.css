@@ -1,6 +1,30 @@
 /* ============================================================
-   WEBFONTS: 리디바탕, 부산단디명조, 부산단디고딕
+   WEBFONTS: Pretendard Variable, 마루부리(MaruBuri), 리디바탕(RIDIBatang)
 ============================================================ */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+
+@font-face {
+  font-family: 'MaruBuri';
+  src: url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'MaruBuri';
+  src: url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'MaruBuri';
+  src: url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'RIDIBatang';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/RIDIBatang.woff') format('woff');
@@ -9,65 +33,24 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'BusanDandiMyungjo';
-  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0L.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'BusanDandiMyungjo';
-  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0M.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'BusanDandiMyungjo';
-  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0B.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'BusanDandiGothic';
-  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95L.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'BusanDandiGothic';
-  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95M.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'BusanDandiGothic';
-  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EA%B3%A0%EB%94%95B.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --burgundy: #7c3a4f;
-  --burgundy-deep: #5e2739;
-  --burgundy-ink: #5a2637;
-  --burgundy-muted: rgba(90, 38, 55, 0.76);
-  --cream: #fce7ca;
+  --burgundy-deep: #552233;
+  --burgundy-ink: #2c161e;
+  --burgundy-muted: rgba(44, 22, 30, 0.62);
+  --terracotta: #8e313b;
+  --terracotta-hover: #74242d;
+  --cream: #f4efe7;
+  --cream-surface: rgba(255, 255, 255, 0.48);
   --cream-ink: #fce7ca;
   --cream-ink-soft: rgba(252, 231, 202, 0.86);
-  --rule-burgundy: rgba(100, 43, 62, 0.18);
+  --rule-burgundy: rgba(44, 22, 30, 0.14);
   --rule-cream: rgba(252, 231, 202, 0.22);
-  --tonal-on-cream: rgba(255, 252, 246, 0.42);
-  --tonal-on-burgundy: rgba(252, 231, 202, 0.08);
-  --font-serif: 'RIDIBatang', 'BusanDandiMyungjo', Georgia, serif;
-  --font-batang: 'RIDIBatang', 'BusanDandiMyungjo', Georgia, serif;
-  --font-sans: 'BusanDandiGothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --tonal-on-cream: rgba(255, 255, 255, 0.46);
+  --tonal-on-burgundy: rgba(252, 231, 202, 0.06);
+  --font-serif: 'MaruBuri', 'RIDIBatang', Georgia, serif;
+  --font-batang: 'RIDIBatang', 'MaruBuri', Georgia, serif;
+  --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
   --hud-h: 46px;
 }
 
@@ -102,14 +85,15 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
   font-family: var(--font-sans);
-  font-weight: 300;
+  font-weight: 400;
   font-synthesis-weight: none;
   background: var(--burgundy);
   color: var(--burgundy-ink);
   -webkit-font-smoothing: antialiased;
 }
 
-.pc-scroll-cue {
+.pc-scroll-cue,
+.pc-nav {
   display: none;
 }
 
@@ -278,13 +262,15 @@ body {
 ============================================================ */
 .preface-header {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: clamp(10px, 1.6dvh, 14px);
   margin-bottom: clamp(4px, 1dvh, 10px);
 }
 
 .preface-title-logo {
-  width: clamp(165px, 46vw, 212px);
+  width: clamp(160px, 44vw, 208px);
   height: auto;
   display: block;
   filter: sepia(0.2) saturate(0.8) brightness(1.02);
@@ -299,7 +285,7 @@ body {
 .preface-body p {
   margin: 0;
   font-family: var(--font-sans);
-  font-weight: 300;
+  font-weight: 400;
   font-size: clamp(13.5px, 3.6vw, 15px);
   line-height: 1.82;
   letter-spacing: -0.015em;
@@ -327,13 +313,16 @@ body {
    SLIDE 03: EXHIBITION MAP
 ============================================================ */
 .section-head {
-  padding-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--rule-cream);
 }
 
 .slide--map .serif-title {
-  font-family: var(--font-sans);
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 
@@ -341,8 +330,8 @@ body {
   margin: 0;
   font-family: var(--font-serif);
   font-size: clamp(21px, 5.6vw, 25px);
-  font-weight: 400;
-  line-height: 1.3;
+  font-weight: 600;
+  line-height: 1.28;
   letter-spacing: -0.02em;
 }
 
@@ -359,8 +348,8 @@ body {
 
 .floor-svg {
   width: 100%;
-  max-width: 310px;
-  max-height: clamp(190px, 29dvh, 245px);
+  max-width: 300px;
+  max-height: clamp(185px, 28dvh, 240px);
   height: auto;
   display: block;
 }
@@ -370,26 +359,46 @@ body {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: clamp(7px, 1.2dvh, 10px);
+  gap: 0;
 }
 
 .zone-list li {
-  background: var(--tonal-on-burgundy);
-  padding: clamp(8px, 1.3dvh, 11px) 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-top: 1px solid rgba(252, 231, 202, 0.18);
+  padding: clamp(9px, 1.3dvh, 12px) 2px;
+}
+
+.zone-list li:last-child {
+  border-bottom: 1px solid rgba(252, 231, 202, 0.18);
+}
+
+.zone-index {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(252, 231, 202, 0.68);
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.zone-info {
+  min-width: 0;
 }
 
 .zone-name {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(13.8px, 3.6vw, 15px);
+  font-size: clamp(13.4px, 3.5vw, 14.8px);
   font-weight: 500;
   letter-spacing: -0.015em;
-  color: var(--cream);
+  color: var(--cream-ink);
 }
 
 .zone-artists {
-  margin: 3px 0 0;
-  font-size: clamp(12.2px, 3.2vw, 13.4px);
+  margin: 2px 0 0;
+  font-size: clamp(12px, 3.1vw, 13.2px);
   font-weight: 300;
   letter-spacing: -0.01em;
   color: var(--cream-ink-soft);
@@ -407,13 +416,13 @@ body {
 }
 
 .artist-portrait-ring {
-  width: clamp(114px, 19dvh, 152px);
-  height: clamp(114px, 19dvh, 152px);
+  width: clamp(110px, 18dvh, 148px);
+  height: clamp(110px, 18dvh, 148px);
   border-radius: 50%;
-  border: 1.5px solid rgba(124, 58, 79, 0.42);
+  border: 1px solid rgba(44, 22, 30, 0.22);
   padding: 4px;
   overflow: hidden;
-  background: rgba(255, 252, 246, 0.6);
+  background: transparent;
   flex-shrink: 0;
 }
 
@@ -429,7 +438,7 @@ body {
   margin: 4px 0 0;
   font-family: var(--font-serif);
   font-size: clamp(21px, 5.6vw, 25px);
-  font-weight: 400;
+  font-weight: 600;
   color: var(--burgundy-ink);
   letter-spacing: -0.02em;
 }
@@ -456,7 +465,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: clamp(13.2px, 3.5vw, 14.6px);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.76;
   letter-spacing: -0.015em;
   color: var(--burgundy-ink);
@@ -483,10 +492,10 @@ body {
 
 .program-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--rule-burgundy);
 }
 
@@ -498,7 +507,7 @@ body {
   margin: 0;
   font-family: var(--font-serif);
   font-size: clamp(18.5px, 5vw, 22px);
-  font-weight: 400;
+  font-weight: 600;
   color: var(--burgundy-ink);
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -506,16 +515,17 @@ body {
 }
 
 .program-badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 3px 3px 0 0;
-  background: rgba(124, 58, 79, 0.88);
-  color: var(--cream);
-  font-size: clamp(11px, 2.9vw, 12.2px);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--rule-burgundy);
+  background: transparent;
+  color: var(--burgundy-muted);
+  font-size: clamp(10.5px, 2.7vw, 11.5px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  margin-bottom: -6px;
 }
 
 .program-lead {
@@ -530,7 +540,7 @@ body {
 .program-text {
   margin: 0;
   font-size: clamp(13px, 3.4vw, 14.4px);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.74;
   letter-spacing: -0.015em;
   color: var(--burgundy-ink);
@@ -545,13 +555,13 @@ body {
 
 .program-steps {
   margin: 2px 0;
-  padding: 10px 14px;
+  padding: 11px 14px;
   list-style: none;
   background: var(--tonal-on-cream);
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: clamp(12.4px, 3.25vw, 13.6px);
+  font-size: clamp(12.2px, 3.2vw, 13.5px);
   font-weight: 400;
   letter-spacing: -0.015em;
   color: var(--burgundy-ink);
@@ -574,22 +584,34 @@ body {
 .editorial-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   align-self: flex-start;
-  padding: 8px 15px;
-  border: 1px solid rgba(100, 43, 62, 0.45);
-  color: var(--burgundy-ink);
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--terracotta);
+  background: var(--terracotta);
+  color: #fff9f2;
   text-decoration: none;
   font-family: var(--font-sans);
-  font-size: clamp(12.8px, 3.3vw, 14px);
-  font-weight: 400;
+  font-size: clamp(12.6px, 3.2vw, 13.8px);
+  font-weight: 500;
   letter-spacing: -0.01em;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.editorial-link .link-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
 }
 
 .editorial-link:hover {
-  background: var(--burgundy);
-  color: var(--cream);
+  background: var(--terracotta-hover);
+  border-color: var(--terracotta-hover);
+  color: #fff;
+}
+
+.editorial-link:hover .link-arrow {
+  transform: translateX(3px);
 }
 
 /* ============================================================
@@ -597,13 +619,13 @@ body {
 ============================================================ */
 .slide--partner .serif-title,
 .slide--scents .serif-title {
-  font-family: var(--font-sans);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 
 .slide-frame--partner {
-  gap: clamp(12px, 2dvh, 18px);
+  gap: clamp(11px, 1.8dvh, 16px);
 }
 
 .partner-head {
@@ -615,13 +637,19 @@ body {
   border-bottom: 1px solid var(--rule-burgundy);
 }
 
+.partner-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .qr-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 2px;
-  background: var(--cream);
+  padding: 4px;
+  background: transparent;
   text-decoration: none;
   color: var(--burgundy-ink);
   flex-shrink: 0;
@@ -649,7 +677,7 @@ body {
 .partner-copy p {
   margin: 0;
   font-size: clamp(12.2px, 3.2vw, 13.6px);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.64;
   letter-spacing: -0.015em;
   color: var(--burgundy-ink);
@@ -768,6 +796,9 @@ body {
 }
 
 .scent-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--rule-burgundy);
 }
@@ -775,8 +806,8 @@ body {
 .scent-intro,
 .scent-closing {
   margin: 0;
-  font-size: clamp(13.2px, 3.5vw, 14.6px);
-  font-weight: 300;
+  font-size: clamp(13px, 3.4vw, 14.4px);
+  font-weight: 400;
   line-height: 1.7;
   color: var(--burgundy-ink);
   word-break: keep-all;
@@ -788,15 +819,23 @@ body {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.3dvh, 11px);
+  gap: clamp(8px, 1.2dvh, 10px);
 }
 
 .scent-list li {
-  background: var(--tonal-on-cream);
-  padding: clamp(11px, 1.7dvh, 15px) 15px;
+  border-top: 1px solid var(--rule-burgundy);
+  padding: clamp(10px, 1.5dvh, 14px) 0 4px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+}
+
+.scent-num {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--burgundy-muted);
 }
 
 .scent-row-top {
@@ -809,13 +848,13 @@ body {
 .scent-work {
   font-family: var(--font-serif);
   font-size: clamp(15.5px, 4.1vw, 17.2px);
-  font-weight: 400;
+  font-weight: 600;
   color: var(--burgundy-deep);
 }
 
 .scent-artist {
   font-size: 12.5px;
-  font-weight: 300;
+  font-weight: 400;
   color: var(--burgundy-muted);
 }
 
@@ -823,7 +862,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: clamp(13px, 3.4vw, 14.2px);
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.015em;
   color: var(--burgundy-ink);
 }
@@ -832,13 +871,13 @@ body {
    SLIDE 12: CREDITS
 ============================================================ */
 .slide-frame--credits {
-  gap: clamp(14px, 2.2dvh, 20px);
+  gap: clamp(13px, 2dvh, 18px);
 }
 
 .credit-intro {
   margin: 0;
   font-size: clamp(13px, 3.4vw, 14.4px);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.74;
   color: var(--cream-ink-soft);
   word-break: keep-all;
@@ -879,7 +918,8 @@ body {
 }
 
 .logo-plate {
-  background: rgba(255, 248, 238, 0.92);
+  background: rgba(255, 250, 244, 0.94);
+  border-radius: 3px;
   padding: 6px 10px;
   height: clamp(32px, 4.8dvh, 38px);
   display: flex;
@@ -953,8 +993,8 @@ body {
   position: relative;
   height: calc(var(--hud-h) + env(safe-area-inset-bottom));
   padding: 0 10px env(safe-area-inset-bottom);
-  background: #2b131b;
-  color: var(--cream);
+  background: #271018;
+  color: var(--cream-ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1023,7 +1063,7 @@ body {
 .hud-progress-fill {
   height: 100%;
   width: 8.333%;
-  background: var(--cream);
+  background: var(--cream-ink);
   transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1135,7 +1175,7 @@ body {
     gap: 11px;
   }
   .slide-frame--programs {
-    gap: 18px;
+    gap: 16px;
   }
   .preface-title-logo {
     width: 140px;
@@ -1199,6 +1239,148 @@ body {
   .toc-overlay,
   .swipe-hint {
     display: none !important;
+  }
+
+  /* PC Architectural Sticky Navigation (AXIS ARCHIVE Inspired) */
+  .pc-nav {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: rgba(245, 238, 228, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--rule-burgundy);
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pc-nav.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .pc-nav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    height: 64px;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .pc-nav-brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--burgundy-ink);
+    flex-shrink: 0;
+  }
+
+  .pc-nav-wordmark {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    letter-spacing: 0.22em;
+    font-weight: 400;
+  }
+
+  .pc-nav-year {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--burgundy-muted);
+  }
+
+  .pc-nav-rule {
+    flex: 1 1 28px;
+    max-width: 96px;
+    height: 1px;
+    background: var(--rule-burgundy);
+  }
+
+  .pc-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-right: auto;
+  }
+
+  .pc-nav-link {
+    position: relative;
+    text-decoration: none;
+    color: var(--burgundy-muted);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    padding: 6px 0;
+    transition: color 0.2s ease;
+  }
+
+  .pc-nav-link::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    transform: translateX(-50%) scale(0);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pc-nav-link:hover,
+  .pc-nav-link.is-active {
+    color: var(--burgundy-ink);
+    font-weight: 500;
+  }
+
+  .pc-nav-link.is-active::after {
+    transform: translateX(-50%) scale(1);
+  }
+
+  .pc-nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(60, 25, 37, 0.34);
+    color: var(--burgundy-ink);
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .pc-nav-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+
+  .pc-nav-cta:hover {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: #fff9f2;
+  }
+
+  .pc-nav-cta:hover .pc-nav-arrow {
+    transform: translateX(3px);
+  }
+
+  .slide {
+    scroll-margin-top: 64px;
   }
 
   /* Full-width PC Vertical Editorial Flow */
@@ -1303,7 +1485,7 @@ body {
     transform: translateY(3px);
   }
 
-  /* 02. 전시 서문 — 중앙 집중형 에디토리얼 */
+  /* 02. 전시 서문 — 건축적 2단 에디토리얼 스프레드 */
   .slide--preface,
   .slide--map {
     position: relative;
@@ -1316,29 +1498,46 @@ body {
     position: absolute;
     inset: -40px;
     background: url('./assets/cover-bg.webp') center / cover no-repeat;
-    opacity: 0.08;
-    filter: blur(44px) saturate(1.1);
+    opacity: 0.07;
+    filter: blur(44px) saturate(1.08);
     pointer-events: none;
     z-index: 0;
   }
 
   .slide--preface {
-    padding: 112px 48px 96px;
+    padding: 124px 48px 104px;
   }
 
   .slide--preface .slide-frame {
-    max-width: 720px;
-    align-items: center;
-    text-align: center;
-    gap: 36px;
+    max-width: 1020px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 64px;
+    align-items: start;
+    text-align: left;
   }
 
   .preface-header {
+    align-items: flex-start;
+    gap: 22px;
     margin-bottom: 0;
+    padding-right: 28px;
+    border-right: 1px solid rgba(252, 231, 202, 0.2);
   }
 
   .preface-title-logo {
-    width: 240px;
+    width: 228px;
+  }
+
+  .preface-meta {
+    display: block;
+    margin: 4px 0 0;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    color: rgba(252, 231, 202, 0.62);
+    line-height: 1.6;
   }
 
   .preface-body {
@@ -1352,29 +1551,33 @@ body {
   }
 
   .preface-body p.emph {
-    font-size: 17px;
+    font-size: 18px;
+    line-height: 1.82;
   }
 
-  /* 03. 전시회 지도 — 좌측 평면도 · 우측 구역 목록 (원본 Artboard 6 구도) */
+  /* 03. 전시회 지도 — 좌측 평면도 · 우측 구역 목록 */
   .slide--map {
-    padding: 72px 48px 112px;
+    padding: 72px 48px 118px;
   }
 
   .slide--map .slide-frame {
+    max-width: 1020px;
     border-top: 1px solid rgba(252, 231, 202, 0.22);
     padding-top: 64px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px 56px;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 36px 56px;
     align-items: center;
   }
 
   .slide--map .section-head {
     grid-column: 1 / -1;
+    padding-bottom: 18px;
   }
 
   .serif-title {
-    font-size: 27px;
+    font-size: 30px;
+    letter-spacing: -0.025em;
   }
 
   .map-visual {
@@ -1387,11 +1590,15 @@ body {
   }
 
   .zone-list {
-    gap: 12px;
+    gap: 0;
   }
 
   .zone-list li {
-    padding: 14px 18px;
+    padding: 16px 4px;
+  }
+
+  .zone-index {
+    font-size: 12px;
   }
 
   .zone-name {
@@ -1402,26 +1609,28 @@ body {
     font-size: 13.5px;
   }
 
-  /* 04–07. 참여 작가 4인 — 수평 에디토리얼 행 (좌측 일러스트 · 우측 소개) */
+  /* 04–07. 참여 작가 4인 — 플랫 에디토리얼 행 */
   .slide--artist {
-    padding: 56px 48px;
+    padding: 48px 48px;
   }
 
   .slide--artist:nth-of-type(4) {
-    padding-top: 108px;
+    padding-top: 112px;
   }
 
   .slide--artist:nth-of-type(7) {
-    padding-bottom: 108px;
+    padding-bottom: 112px;
   }
 
   .slide--artist .slide-frame {
-    max-width: 900px;
+    max-width: 960px;
     display: grid;
-    grid-template-columns: 230px 1fr;
-    gap: 48px;
+    grid-template-columns: 240px 1fr;
+    gap: 56px;
     align-items: center;
-    padding-bottom: 56px;
+    padding: 0 0 56px;
+    background: transparent;
+    border: 0;
     border-bottom: 1px solid var(--rule-burgundy);
   }
 
@@ -1437,17 +1646,12 @@ body {
   }
 
   .artist-portrait-ring {
-    width: 172px;
-    height: 172px;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .slide--artist:hover .artist-portrait-ring {
-    transform: translateY(-4px);
+    width: 168px;
+    height: 168px;
   }
 
   .artist-name {
-    font-size: 23px;
+    font-size: 24px;
   }
 
   .artist-quote {
@@ -1457,38 +1661,44 @@ body {
   .artist-bio {
     border-top: 0;
     padding-top: 0;
-    gap: 14px;
+    gap: 15px;
   }
 
   .artist-bio p {
     font-size: 15.5px;
-    line-height: 1.88;
+    line-height: 1.9;
   }
 
-  /* 08 & 09. 체험 안내 — 각 2개 프로그램 좌우 나란히 */
+  /* 08 & 09. 체험 안내 — 플랫 2열 에디토리얼 */
   .slide--program {
-    padding: 72px 48px;
-    background:
-      radial-gradient(circle at 85% 20%, rgba(212, 108, 117, 0.09), transparent 50%),
-      var(--cream);
+    padding: 36px 48px;
+    background: var(--cream);
   }
 
   #sec-programs {
     border-top: 1px solid var(--rule-burgundy);
-    padding-top: 96px;
-    padding-bottom: 44px;
+    padding-top: 104px;
+    padding-bottom: 36px;
   }
 
   #sec-programs + .slide--program {
-    padding-top: 44px;
-    padding-bottom: 96px;
+    padding-top: 36px;
+    padding-bottom: 104px;
   }
 
   .slide-frame--programs {
+    max-width: 980px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 56px;
     align-items: start;
+  }
+
+  .program-block {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    gap: 14px;
   }
 
   .program-block--right {
@@ -1517,24 +1727,34 @@ body {
   }
 
   .program-steps {
-    padding: 14px 18px;
+    padding: 15px 18px;
     font-size: 14px;
     gap: 6px;
+    background: var(--tonal-on-cream);
   }
 
   .editorial-link {
-    padding: 10px 20px;
+    padding: 11px 22px;
     font-size: 14px;
   }
 
   /* 10. 협력 | (주) 아로마무드 — 풀폭 5열 SCENT SOLUTION */
   .slide--partner {
-    padding: 96px 48px 64px;
+    padding: 104px 48px 64px;
     border-top: 1px solid var(--rule-burgundy);
   }
 
   .slide-frame--partner {
-    gap: 28px;
+    max-width: 980px;
+    gap: 30px;
+  }
+
+  .partner-head {
+    padding-bottom: 18px;
+  }
+
+  .qr-card {
+    padding: 2px;
   }
 
   .qr-card img {
@@ -1549,16 +1769,17 @@ body {
 
   .partner-copy p {
     font-size: 15px;
-    line-height: 1.86;
+    line-height: 1.88;
   }
 
   .solution-native {
-    padding-top: 24px;
-    gap: 18px;
+    padding-top: 26px;
+    gap: 20px;
   }
 
   .solution-title {
     font-size: 20px;
+    letter-spacing: 0.1em;
   }
 
   .solution-sub {
@@ -1568,13 +1789,13 @@ body {
   .solution-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 14px;
+    gap: 16px;
   }
 
   .solution-grid li {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 12px;
     padding: 0 0 14px;
     background: var(--tonal-on-cream);
   }
@@ -1593,9 +1814,9 @@ body {
 
   .solution-en {
     display: block;
-    font-family: var(--font-serif);
-    font-size: 10px;
-    letter-spacing: 0.02em;
+    font-family: var(--font-sans);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
     color: var(--burgundy-muted);
     line-height: 1.3;
   }
@@ -1614,13 +1835,18 @@ body {
     line-height: 1.42;
   }
 
-  /* 11. 겨울의 향을 담은 아로마무드 — 3열 가로 배치 */
+  /* 11. 겨울의 향을 담은 아로마무드 — 3열 라인 에디토리얼 */
   .slide--scents {
-    padding: 56px 48px 104px;
+    padding: 56px 48px 112px;
   }
 
   .slide-frame--scents {
-    gap: 24px;
+    max-width: 980px;
+    gap: 26px;
+  }
+
+  .scent-head {
+    padding-bottom: 16px;
   }
 
   .scent-intro,
@@ -1632,16 +1858,16 @@ body {
   .scent-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 28px;
   }
 
   .scent-list li {
-    padding: 22px 22px;
+    padding: 20px 0 8px;
     gap: 8px;
   }
 
   .scent-work {
-    font-size: 18.5px;
+    font-size: 19px;
   }
 
   .scent-note {
@@ -1652,7 +1878,7 @@ body {
   .slide--credits {
     position: relative;
     overflow: hidden;
-    padding: 96px 48px 104px;
+    padding: 104px 48px 112px;
   }
 
   .slide--credits::before {
@@ -1660,13 +1886,14 @@ body {
     position: absolute;
     inset: -30px;
     background: url('./assets/cover-bg.webp') center bottom / cover no-repeat;
-    opacity: 0.14;
+    opacity: 0.12;
     filter: blur(36px) saturate(1.08);
     pointer-events: none;
     z-index: 0;
   }
 
   .slide-frame--credits {
+    max-width: 980px;
     display: grid;
     grid-template-columns: 1.25fr 1fr;
     gap: 40px 64px;

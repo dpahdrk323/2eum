@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ScentCuration (Go Live - Kiosk Printing)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:5500/ScentCuration/index.html",
+      "runtimeArgs": [
+        "--kiosk-printing"
+      ],
+      "userDataDir": "${workspaceFolder}/.vscode/chrome-kiosk-profile"
+    },
+    {
+      "name": "ScentCuration (Vite Dev - Kiosk Printing)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173/app.html",
+      "runtimeArgs": [
+        "--kiosk-printing"
+      ],
+      "userDataDir": "${workspaceFolder}/.vscode/chrome-kiosk-profile"
+    },
+    {
+      "name": "ScentCuration (Live Site - Kiosk Printing)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "https://ieumart.site/ScentCuration/",
+      "runtimeArgs": [
+        "--kiosk-printing"
+      ],
+      "userDataDir": "${workspaceFolder}/.vscode/chrome-kiosk-profile"
+    }
+  ]
+}

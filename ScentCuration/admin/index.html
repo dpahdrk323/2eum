@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f3ef" />
+  <title>ScentCuration · 프린트 테스트 Admin</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="../src/data/fragranceQuizContent.js"></script>
+  <script src="./vendor/canvas-dither.js"></script>
+  <script src="./vendor/receipt-printer-encoder.umd.js"></script>
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --surface: #fbfaf7;
+      --border: #d5d4ce;
+      --text: #282a28;
+      --muted: #767872;
+      --dark: #2c2e2c;
+      --danger: #a44949;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Password Gate */
+    .gate {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .gate-card {
+      width: min(100%, 400px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 36px 30px;
+      display: grid;
+      gap: 16px;
+    }
+    .eyebrow {
+      font-family: 'DM Sans', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin: 0;
+    }
+    .gate-card h1 {
+      margin: 0;
+      font-family: 'Gowun Batang', serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .gate-card p.desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .gate-form {
+      display: grid;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .gate-form input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 16px;
+      letter-spacing: 0.25em;
+      text-align: center;
+      font-family: 'DM Sans', monospace;
+    }
+    .gate-error {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border: 1px solid var(--dark);
+      background: var(--dark);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn--ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn--ghost:hover { border-color: var(--dark); opacity: 1; }
+    .btn--lg {
+      padding: 14px 20px;
+      font-size: 15px;
+      width: 100%;
+    }
+
+    /* Admin Layout */
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .topbar h1 {
+      margin: 4px 0 0;
+      font-family: 'Gowun Batang', serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .topbar-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .field-val {
+      font-family: 'DM Sans', monospace;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .seg-btn {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .seg-btn small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .seg-btn.is-active {
+      border-color: var(--dark);
+      background: var(--dark);
+      color: #fff;
+    }
+    .seg-btn.is-active small { color: rgba(255,255,255,0.75); }
+
+    .photo-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .camera-box {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+    .camera-box video {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      background: #111;
+      transform: scaleX(-1);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--dark);
+    }
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .preset-summary {
+      font-family: 'DM Sans', monospace;
+      font-size: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* Preview Column */
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .receipt-paper {
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      padding: 10px;
+      width: min(100%, 340px);
+    }
+    .receipt-paper img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .preview-meta {
+      font-family: 'DM Sans', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Print-Only Layer (80mm Thermal) */
+    .print-only { display: none; }
+    @media print {
+      @page { size: 80mm auto; margin: 0; }
+      html, body {
+        width: 80mm !important;
+        min-width: 80mm !important;
+        max-width: 80mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      .gate, .app { display: none !important; }
+      .print-only {
+        display: block !important;
+        position: absolute !important;
+        inset: 0 auto auto 0 !important;
+        width: 80mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      .print-only canvas {
+        display: block !important;
+        width: 80mm !important;
+        height: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Password Gate -->
+  <section class="gate" id="gate">
+    <div class="gate-card">
+      <p class="eyebrow">SCENTCURATION · PRINT ADMIN</p>
+      <h1>프린트 테스트 관리</h1>
+      <p class="desc">80mm 감열 영수증 출력 및 농도·사진 디더링 테스트용 관리자 페이지입니다. 비밀번호를 입력해 주세요.</p>
+      <form class="gate-form" id="gateForm">
+        <input id="pwInput" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off" required />
+        <button class="btn" type="submit">입장하기</button>
+        <p class="gate-error" id="gateError"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <main class="app" id="app" hidden>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">SCENTCURATION · 80MM THERMAL PRINT TEST</p>
+        <h1>영수증 프린트 테스트 Admin</h1>
+      </div>
+      <div class="topbar-links">
+        <a class="btn btn--ghost" href="../">테스트 메인</a>
+        <a class="btn btn--ghost" href="../log/">일자별 로그</a>
+        <button class="btn btn--ghost" id="logoutBtn" type="button">잠금</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Controls -->
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>테스트 설정</span>
+          <button class="btn btn--ghost" id="resetBtn" type="button" style="padding:5px 10px;font-size:12px;">기본값 복원</button>
+        </h2>
+
+        <div class="field">
+          <div class="field-head"><span>1. 출력할 향 선택</span></div>
+          <div class="seg-grid" id="perfumeGrid"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>2. 사진 포함 여부</span><span class="field-val" id="photoStatus">없음 (텍스트만)</span></div>
+          <div class="photo-actions">
+            <button class="btn btn--ghost" id="photoNoneBtn" type="button">사진 없음</button>
+            <button class="btn btn--ghost" id="photoPatternBtn" type="button">명암 테스트 패턴</button>
+            <button class="btn btn--ghost" id="photoCamBtn" type="button">웹캠 촬영</button>
+            <label class="btn btn--ghost" style="cursor:pointer;">
+              파일 업로드
+              <input id="photoFileInput" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-top:4px;">
+            <input id="chkPhotoOnly" type="checkbox" />
+            <span>사진만 출력 (텍스트·로고 제외)</span>
+          </label>
+          <div class="camera-box" id="cameraBox" hidden>
+            <video id="camVideo" autoplay playsinline muted></video>
+            <div class="photo-actions">
+              <button class="btn" id="camSnapBtn" type="button">지금 촬영</button>
+              <button class="btn btn--ghost" id="camCloseBtn" type="button">카메라 닫기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>3-1. 텍스트·구분선 이진화 (Text Threshold)</span><span class="field-val" id="valTextThreshold">140</span></div>
+          <input id="rngTextThreshold" type="range" min="90" max="210" step="5" value="140" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>3-2. 아로마무드 로고 이진화 (Logo Threshold)</span><span class="field-val" id="valLogoThreshold">210</span></div>
+          <input id="rngLogoThreshold" type="range" min="120" max="240" step="5" value="210" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>4. 사진 밝기 (Brightness)</span><span class="field-val" id="valBrightness">+30</span></div>
+          <input id="rngBrightness" type="range" min="-50" max="100" step="2" value="30" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>4-1. 감열지 감마 보정 (Thermal Gamma · 높을수록 밝음)</span><span class="field-val" id="valGamma">2.0</span></div>
+          <input id="rngGamma" type="range" min="1.0" max="3.2" step="0.1" value="2.0" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>4-2. 암부 뭉개짐 방지 (Shadow Floor · 높을수록 덜 까맘)</span><span class="field-val" id="valShadowFloor">35</span></div>
+          <input id="rngShadowFloor" type="range" min="0" max="100" step="5" value="35" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>5. 사진 대비 (Contrast)</span><span class="field-val" id="valContrast">0</span></div>
+          <input id="rngContrast" type="range" min="-40" max="60" step="2" value="0" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>6. 디더링 알고리즘</span></div>
+          <select id="selDither">
+            <option value="floydsteinberg" selected>Floyd-Steinberg (정밀 Float32 · 영수증사진기® 스타일 추천)</option>
+            <option value="atkinson">Atkinson (고대비 레트로 점묘)</option>
+            <option value="bayer">Bayer 4×4 (규칙 망점)</option>
+            <option value="threshold">Threshold (스텐실)</option>
+            <option value="grayscale">흑백 원본 (드라이버 인쇄 비교용)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>6-1. CLAHE 국소 윤곽·명암 보정 (표준 OpenCV 방식)</span><span class="field-val" id="valClahe">1.5</span></div>
+          <input id="rngClahe" type="range" min="0" max="5" step="0.5" value="1.5" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>6-2. Unsharp Mask 윤곽 선명화</span><span class="field-val" id="valSharpen">0.8</span></div>
+          <input id="rngSharpen" type="range" min="0" max="2" step="0.2" value="0.8" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>7. 좌우 여백 (Inset px)</span><span class="field-val" id="valInset">20px</span></div>
+          <input id="rngInset" type="range" min="8" max="44" step="2" value="20" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>7-1. 상단 여백 (Top Margin px)</span><span class="field-val" id="valTopMargin">0px</span></div>
+          <input id="rngTopMargin" type="range" min="0" max="120" step="4" value="0" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>7-2. 하단 여백 (Bottom Margin px)</span><span class="field-val" id="valBottomMargin">0px</span></div>
+          <input id="rngBottomMargin" type="range" min="0" max="120" step="4" value="0" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>7-3. 하단 커터 컷팅 전 줄바꿈 (Feed Lines)</span><span class="field-val" id="valFeedLines">2줄</span></div>
+          <input id="rngFeedLines" type="range" min="0" max="8" step="1" value="2" />
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>8. 전체 폰트 크기 배율</span><span class="field-val" id="valScale">95%</span></div>
+          <input id="rngScale" type="range" min="0.8" max="1.25" step="0.05" value="0.95" />
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span>현재 설정값 (확정 시 전달용)</span>
+            <button class="btn btn--ghost" id="copyBtn" type="button" style="padding:4px 10px;font-size:11.5px;">복사</button>
+          </div>
+          <div class="preset-summary" id="presetSummary"></div>
+        </div>
+      </div>
+
+      <!-- Right: Live 80mm Preview & Print -->
+      <div class="panel preview-wrap">
+        <h2 class="panel-title" style="width:100%;">
+          <span>80mm 영수증 미리보기</span>
+          <span class="preview-meta" id="dimMeta">576 × 0 px</span>
+        </h2>
+
+        <div class="receipt-paper">
+          <img id="previewImg" alt="영수증 미리보기" />
+        </div>
+
+        <button class="btn btn--lg" id="printRawBtn" type="button">ESC/POS 1:1 직송 인쇄 (추천 · 초고화질)</button>
+        <button class="btn btn--ghost btn--lg" id="printBtn" type="button">브라우저 인쇄 (비교용 window.print)</button>
+        <button class="btn btn--lg" id="applyBtn" type="button" style="background:#3b5d4f;border-color:#3b5d4f;">이 설정을 본 테스트에 바로 적용</button>
+        <p class="preview-meta" id="applyStatus" style="margin:0;min-height:16px;"></p>
+        <a class="btn btn--ghost btn--lg" id="downloadBtn" download="test-receipt.png">미리보기 PNG 저장</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="print-only" aria-hidden="true">
+    <canvas id="printCanvas"></canvas>
+  </div>
+
+  <script>
+    (() => {
+      const PASS = '0803';
+      const SESSION_KEY = 'scent_curation_admin_auth_v1';
+      const RECEIPT_FOOTER_MESSAGE = '<동상이몽> 전시의 여운을 아로마무드의 향기로 이어가 보세요.';
+
+      const gate = document.getElementById('gate');
+      const gateForm = document.getElementById('gateForm');
+      const pwInput = document.getElementById('pwInput');
+      const gateError = document.getElementById('gateError');
+      const app = document.getElementById('app');
+
+      function unlock() {
+        gate.hidden = true;
+        app.hidden = false;
+        renderAll();
+      }
+
+      gateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (pwInput.value.trim() === PASS) {
+          sessionStorage.setItem(SESSION_KEY, '1');
+          gateError.textContent = '';
+          unlock();
+        } else {
+          gateError.textContent = '비밀번호가 올바르지 않습니다.';
+          pwInput.select();
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        stopCamera();
+        pwInput.value = '';
+        app.hidden = true;
+        gate.hidden = false;
+        pwInput.focus();
+      });
+
+      // Load perfumes from shared quiz content
+      const fallbackPerfumes = {
+        AX: { koreanName: '눈 오는 풍경', artist: '박혜신', description: '찬 겨울에서도 피어나는 따듯함, 겨울밤의 온기' },
+        AY: { koreanName: '둥지(겨울)', artist: '강선아', description: '포근하게 품어주는 겨울, 나를 감싸주는 포근함' },
+        BX: { koreanName: '나무 그림자', artist: '박혜신', description: '서늘한 공기 사이로 스며드는 빛, 숲의 맑은 공기' },
+        BY: { koreanName: '여기서 자고 싶다', artist: '권한솔', description: '차가운 겨울 속 잠시의 쉼, 나른한 오후의 여백' },
+      };
+      const perfumes = (window.fragranceQuizContent && window.fragranceQuizContent.perfumes) || fallbackPerfumes;
+      const typeKeys = Object.keys(perfumes);
+
+      const PRINT_CONFIG_KEY = 'scentCuration_printConfig_v4';
+      const state = {
+        typeKey: typeKeys[0],
+        rawPhoto: null, // HTMLCanvasElement | null
+        photoLabel: '없음 (텍스트만)',
+        photoOnly: false,
+        textThreshold: 140,
+        logoThreshold: 210,
+        brightness: 0,
+        gamma: 1.55,
+        shadowFloor: 0,
+        contrast: 8,
+        claheClip: 1.5,
+        sharpen: 0.6,
+        ditherMode: 'floydsteinberg',
+        inset: 20,
+        topMargin: 0,
+        bottomMargin: 0,
+        feedBeforeCut: 2,
+        fontScale: 0.95,
+      };
+
+      // Preload Aroma:Mood SVG logo
+      let logoImage = null;
+      const img = new Image();
+      img.onload = () => {
+        logoImage = img;
+        if (!app.hidden) renderAll();
+      };
+      img.src = '../src/assets/aroma-mood-logo.svg';
+
+      // Build perfume buttons
+      const perfumeGrid = document.getElementById('perfumeGrid');
+      const perfumeBtns = [];
+      typeKeys.forEach((key) => {
+        const p = perfumes[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'seg-btn' + (key === state.typeKey ? ' is-active' : '');
+        btn.innerHTML = `${p.koreanName || p.name}<small>${p.artist ? p.artist + ' 작가' : key}</small>`;
+        btn.addEventListener('click', () => {
+          state.typeKey = key;
+          perfumeBtns.forEach((b, idx) => b.classList.toggle('is-active', typeKeys[idx] === key));
+          renderAll();
+        });
+        perfumeGrid.appendChild(btn);
+        perfumeBtns.push(btn);
+      });
+
+      // Photo controls
+      const photoStatus = document.getElementById('photoStatus');
+      const cameraBox = document.getElementById('cameraBox');
+      const camVideo = document.getElementById('camVideo');
+      let camStream = null;
+
+      function stopCamera() {
+        if (camStream) {
+          camStream.getTracks().forEach((t) => t.stop());
+          camStream = null;
+        }
+        camVideo.srcObject = null;
+        cameraBox.hidden = true;
+      }
+
+      document.getElementById('photoNoneBtn').addEventListener('click', () => {
+        stopCamera();
+        state.rawPhoto = null;
+        state.photoLabel = '없음 (텍스트만)';
+        renderAll();
+      });
+
+      document.getElementById('photoPatternBtn').addEventListener('click', () => {
+        stopCamera();
+        const c = document.createElement('canvas');
+        c.width = 480;
+        c.height = 360;
+        const g = c.getContext('2d');
+        // Smooth grayscale gradient + stepped gray bars + portrait circle for thermal calibration
+        const grad = g.createLinearGradient(0, 0, c.width, 0);
+        grad.addColorStop(0, '#111');
+        grad.addColorStop(0.5, '#888');
+        grad.addColorStop(1, '#f4f4f4');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, c.width, 160);
+
+        const steps = 8;
+        for (let i = 0; i < steps; i++) {
+          const v = Math.round((i / (steps - 1)) * 255);
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(i * (c.width / steps), 160, c.width / steps + 1, 90);
+        }
+
+        g.fillStyle = '#ddd';
+        g.fillRect(0, 250, c.width, 110);
+        const rad = g.createRadialGradient(240, 305, 8, 240, 305, 52);
+        rad.addColorStop(0, '#fff');
+        rad.addColorStop(0.65, '#999');
+        rad.addColorStop(1, '#222');
+        g.fillStyle = rad;
+        g.beginPath();
+        g.arc(240, 305, 50, 0, Math.PI * 2);
+        g.fill();
+
+        state.rawPhoto = c;
+        state.photoLabel = '명암 테스트 패턴';
+        renderAll();
+      });
+
+      document.getElementById('photoCamBtn').addEventListener('click', async () => {
+        try {
+          stopCamera();
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          camVideo.srcObject = camStream;
+          cameraBox.hidden = false;
+        } catch (err) {
+          alert('카메라를 열 수 없습니다: ' + err.message);
+        }
+      });
+
+      document.getElementById('camCloseBtn').addEventListener('click', stopCamera);
+
+      document.getElementById('camSnapBtn').addEventListener('click', () => {
+        if (!camVideo.videoWidth) return;
+        const c = document.createElement('canvas');
+        c.width = 480;
+        c.height = Math.round((camVideo.videoHeight / camVideo.videoWidth) * 480);
+        const g = c.getContext('2d');
+        g.translate(c.width, 0);
+        g.scale(-1, 1);
+        g.drawImage(camVideo, 0, 0, c.width, c.height);
+        state.rawPhoto = c;
+        state.photoLabel = '웹캠 촬영 사진';
+        stopCamera();
+        renderAll();
+      });
+
+      document.getElementById('photoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement('canvas');
+            const w = 480;
+            const h = Math.round((im.height / im.width) * w);
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(im, 0, 0, w, h);
+            state.rawPhoto = c;
+            state.photoLabel = file.name;
+            renderAll();
+          };
+          im.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // Sliders
+      const rngTextThreshold = document.getElementById('rngTextThreshold');
+      const rngLogoThreshold = document.getElementById('rngLogoThreshold');
+      const rngBrightness = document.getElementById('rngBrightness');
+      const rngGamma = document.getElementById('rngGamma');
+      const rngShadowFloor = document.getElementById('rngShadowFloor');
+      const rngContrast = document.getElementById('rngContrast');
+      const rngClahe = document.getElementById('rngClahe');
+      const rngSharpen = document.getElementById('rngSharpen');
+      const chkPhotoOnly = document.getElementById('chkPhotoOnly');
+      const selDither = document.getElementById('selDither');
+      const rngInset = document.getElementById('rngInset');
+      const rngTopMargin = document.getElementById('rngTopMargin');
+      const rngBottomMargin = document.getElementById('rngBottomMargin');
+      const rngFeedLines = document.getElementById('rngFeedLines');
+      const rngScale = document.getElementById('rngScale');
+
+      function syncInputsFromState() {
+        rngTextThreshold.value = String(state.textThreshold);
+        rngLogoThreshold.value = String(state.logoThreshold);
+        rngBrightness.value = String(state.brightness);
+        rngGamma.value = String(state.gamma);
+        rngShadowFloor.value = String(state.shadowFloor);
+        rngContrast.value = String(state.contrast);
+        rngClahe.value = String(state.claheClip);
+        rngSharpen.value = String(state.sharpen);
+        selDither.value = state.ditherMode;
+        rngInset.value = String(state.inset);
+        rngTopMargin.value = String(state.topMargin);
+        rngBottomMargin.value = String(state.bottomMargin);
+        rngFeedLines.value = String(state.feedBeforeCut);
+        rngScale.value = String(state.fontScale);
+      }
+
+      let autoSaveTimer = null;
+      function buildCurrentConfig() {
+        return {
+          textThreshold: state.textThreshold,
+          logoThreshold: state.logoThreshold,
+          brightness: state.brightness,
+          gamma: state.gamma,
+          shadowFloor: state.shadowFloor,
+          contrast: state.contrast,
+          claheClip: state.claheClip,
+          sharpen: state.sharpen,
+          ditherMode: state.ditherMode,
+          inset: state.inset,
+          topMargin: state.topMargin,
+          bottomMargin: state.bottomMargin,
+          feedBeforeCut: state.feedBeforeCut,
+          fontScale: state.fontScale,
+        };
+      }
+
+      async function saveConfigToSite(showToast = false) {
+        const cfg = buildCurrentConfig();
+        try { localStorage.setItem(PRINT_CONFIG_KEY, JSON.stringify(cfg)); } catch {}
+        const statusEl = document.getElementById('applyStatus');
+        try {
+          const res = await fetch('/api/print-config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cfg),
+          });
+          if (showToast) {
+            statusEl.textContent = res.ok
+              ? '본 테스트(키오스크)에 즉시 적용되었습니다!'
+              : '브라우저에 저장되었습니다.';
+          } else if (res.ok) {
+            statusEl.textContent = '자동 동기화됨 (본 테스트 즉시 반영)';
+          }
+        } catch {
+          if (showToast) statusEl.textContent = '브라우저에 저장되었습니다.';
+        }
+        if (showToast) setTimeout(() => { statusEl.textContent = ''; }, 3000);
+      }
+
+      function scheduleAutoSave() {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => { void saveConfigToSite(false); }, 250);
+      }
+
+      const bindSlider = (el, key) => {
+        el.addEventListener('input', () => {
+          state[key] = Number(el.value);
+          renderAll();
+          scheduleAutoSave();
+        });
+      };
+      bindSlider(rngTextThreshold, 'textThreshold');
+      bindSlider(rngLogoThreshold, 'logoThreshold');
+      bindSlider(rngBrightness, 'brightness');
+      bindSlider(rngGamma, 'gamma');
+      bindSlider(rngShadowFloor, 'shadowFloor');
+      bindSlider(rngContrast, 'contrast');
+      bindSlider(rngClahe, 'claheClip');
+      bindSlider(rngSharpen, 'sharpen');
+      bindSlider(rngInset, 'inset');
+      bindSlider(rngTopMargin, 'topMargin');
+      bindSlider(rngBottomMargin, 'bottomMargin');
+      bindSlider(rngFeedLines, 'feedBeforeCut');
+      bindSlider(rngScale, 'fontScale');
+      chkPhotoOnly.addEventListener('change', () => {
+        state.photoOnly = chkPhotoOnly.checked;
+        renderAll();
+      });
+      selDither.addEventListener('change', () => {
+        state.ditherMode = selDither.value;
+        renderAll();
+        scheduleAutoSave();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.textThreshold = 140;
+        state.logoThreshold = 210;
+        state.brightness = 0;
+        state.gamma = 1.55;
+        state.shadowFloor = 0;
+        state.contrast = 8;
+        state.claheClip = 1.5;
+        state.sharpen = 0.6;
+        state.ditherMode = 'floydsteinberg';
+        state.inset = 20;
+        state.topMargin = 0;
+        state.bottomMargin = 0;
+        state.feedBeforeCut = 2;
+        state.fontScale = 0.95;
+        syncInputsFromState();
+        renderAll();
+        void saveConfigToSite(true);
+      });
+
+      document.getElementById('applyBtn').addEventListener('click', () => {
+        void saveConfigToSite(true);
+      });
+
+      async function loadSavedConfig() {
+        let cfg = null;
+        try {
+          const res = await fetch('/api/print-config', { cache: 'no-store' });
+          if (res.ok) cfg = await res.json();
+        } catch {}
+        if (!cfg) {
+          try {
+            const raw = localStorage.getItem(PRINT_CONFIG_KEY);
+            if (raw) cfg = JSON.parse(raw);
+          } catch {}
+        }
+        if (cfg && typeof cfg === 'object') {
+          if (typeof cfg.textThreshold === 'number') state.textThreshold = cfg.textThreshold;
+          if (typeof cfg.logoThreshold === 'number') state.logoThreshold = cfg.logoThreshold;
+          if (typeof cfg.brightness === 'number') state.brightness = cfg.brightness;
+          if (typeof cfg.gamma === 'number') state.gamma = cfg.gamma;
+          if (typeof cfg.shadowFloor === 'number') state.shadowFloor = cfg.shadowFloor;
+          if (typeof cfg.contrast === 'number') state.contrast = cfg.contrast;
+          if (typeof cfg.claheClip === 'number') state.claheClip = cfg.claheClip;
+          if (typeof cfg.sharpen === 'number') state.sharpen = cfg.sharpen;
+          if (typeof cfg.ditherMode === 'string' && ['atkinson', 'floydsteinberg', 'bayer', 'threshold', 'grayscale'].includes(cfg.ditherMode)) {
+            state.ditherMode = cfg.ditherMode;
+          }
+          if (typeof cfg.inset === 'number') state.inset = cfg.inset;
+          if (typeof cfg.topMargin === 'number') state.topMargin = cfg.topMargin;
+          if (typeof cfg.bottomMargin === 'number') state.bottomMargin = cfg.bottomMargin;
+          if (typeof cfg.feedBeforeCut === 'number') state.feedBeforeCut = cfg.feedBeforeCut;
+          if (typeof cfg.fontScale === 'number') state.fontScale = cfg.fontScale;
+          syncInputsFromState();
+          if (!app.hidden) renderAll();
+        }
+      }
+
+      document.getElementById('copyBtn').addEventListener('click', async () => {
+        const text = document.getElementById('presetSummary').textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          document.getElementById('copyBtn').textContent = '복사됨';
+          setTimeout(() => { document.getElementById('copyBtn').textContent = '복사'; }, 1200);
+        } catch {}
+      });
+
+      function uint8ToBase64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      }
+
+      document.getElementById('printRawBtn').addEventListener('click', async () => {
+        const statusEl = document.getElementById('applyStatus');
+        statusEl.textContent = 'ReceiptPrinterEncoder ESC/POS 직송 인쇄 중...';
+        try {
+          const prevMode = state.ditherMode;
+          const forceAtkinson = prevMode === 'grayscale' && Boolean(state.rawPhoto);
+          if (forceAtkinson) {
+            state.ditherMode = 'atkinson';
+            renderAll();
+          }
+          const canvas = document.getElementById('printCanvas');
+          const Encoder = window.ReceiptPrinterEncoder;
+          if (!Encoder) throw new Error('ReceiptPrinterEncoder 로드 실패');
+          const encoder = new Encoder({
+            language: 'esc-pos',
+            imageMode: 'raster',
+            feedBeforeCut: state.feedBeforeCut,
+          });
+          // printCanvas is already 1-bit binarized (text/logo + CanvasDither photo) and width/height are multiples of 8
+          const encoded = encoder
+            .initialize()
+            .align('center')
+            .image(canvas, canvas.width, canvas.height, 'threshold', 128)
+            .cut('partial')
+            .encode();
+          if (forceAtkinson) {
+            state.ditherMode = prevMode;
+            renderAll();
+          }
+          const rawEscPosBase64 = uint8ToBase64(encoded);
+          const res = await fetch('/api/print-raw', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rawEscPosBase64 }),
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            statusEl.textContent = `표준 ESC/POS 출력 완료 (${data.printer} · ${data.bytes}B)`;
+          } else {
+            statusEl.textContent = `직송 인쇄 오류: ${data.error || res.status}`;
+          }
+        } catch (err) {
+          statusEl.textContent = `오프라인 서버 연결 실패: ${err.message}`;
+        }
+        setTimeout(() => { statusEl.textContent = ''; }, 4000);
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        window.requestAnimationFrame(() => window.print());
+      });
+
+      // Standard Zuiderveld (1994) CLAHE (same algorithm as OpenCV cv2.createCLAHE)
+      function applyCLAHE(lum, w, h, clipLimit, tilesX = 6, tilesY = 6) {
+        if (clipLimit <= 0) return lum;
+        const tileW = w / tilesX;
+        const tileH = h / tilesY;
+        const cdfs = new Array(tilesY);
+
+        for (let ty = 0; ty < tilesY; ty += 1) {
+          cdfs[ty] = new Array(tilesX);
+          const y0 = Math.floor(ty * tileH);
+          const y1 = ty === tilesY - 1 ? h : Math.floor((ty + 1) * tileH);
+          for (let tx = 0; tx < tilesX; tx += 1) {
+            const x0 = Math.floor(tx * tileW);
+            const x1 = tx === tilesX - 1 ? w : Math.floor((tx + 1) * tileW);
+            const hist = new Uint32Array(256);
+            let count = 0;
+            for (let y = y0; y < y1; y += 1) {
+              const row = y * w;
+              for (let x = x0; x < x1; x += 1) {
+                const v = Math.max(0, Math.min(255, Math.round(lum[row + x])));
+                hist[v] += 1;
+                count += 1;
+              }
+            }
+            const limit = Math.max(1, Math.round((clipLimit * count) / 256));
+            let excess = 0;
+            for (let i = 0; i < 256; i += 1) {
+              if (hist[i] > limit) {
+                excess += hist[i] - limit;
+                hist[i] = limit;
+              }
+            }
+            const redist = Math.floor(excess / 256);
+            const rem = excess - redist * 256;
+            for (let i = 0; i < 256; i += 1) {
+              hist[i] += redist + (i < rem ? 1 : 0);
+            }
+            const cdf = new Float32Array(256);
+            let acc = 0;
+            const scale = 255 / Math.max(1, count);
+            for (let i = 0; i < 256; i += 1) {
+              acc += hist[i];
+              cdf[i] = acc * scale;
+            }
+            cdfs[ty][tx] = cdf;
+          }
+        }
+
+        const out = new Float32Array(w * h);
+        for (let y = 0; y < h; y += 1) {
+          const fy = (y + 0.5) / tileH - 0.5;
+          const ty0 = Math.max(0, Math.min(tilesY - 1, Math.floor(fy)));
+          const ty1 = Math.max(0, Math.min(tilesY - 1, ty0 + 1));
+          const wy = Math.max(0, Math.min(1, fy - ty0));
+          for (let x = 0; x < w; x += 1) {
+            const fx = (x + 0.5) / tileW - 0.5;
+            const tx0 = Math.max(0, Math.min(tilesX - 1, Math.floor(fx)));
+            const tx1 = Math.max(0, Math.min(tilesX - 1, tx0 + 1));
+            const wx = Math.max(0, Math.min(1, fx - tx0));
+            const idx = y * w + x;
+            const v = Math.max(0, Math.min(255, Math.round(lum[idx])));
+            const top = cdfs[ty0][tx0][v] * (1 - wx) + cdfs[ty0][tx1][v] * wx;
+            const bot = cdfs[ty1][tx0][v] * (1 - wx) + cdfs[ty1][tx1][v] * wx;
+            out[idx] = top * (1 - wy) + bot * wy;
+          }
+        }
+        return out;
+      }
+
+      // Standard 3x3 Gaussian Unsharp Mask for crisp facial contours before dithering
+      function applyUnsharpMask(lum, w, h, amount) {
+        if (amount <= 0) return lum;
+        const out = new Float32Array(w * h);
+        for (let y = 0; y < h; y += 1) {
+          for (let x = 0; x < w; x += 1) {
+            const idx = y * w + x;
+            if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+              out[idx] = lum[idx];
+              continue;
+            }
+            const blur = (
+              lum[idx - w - 1] + 2 * lum[idx - w] + lum[idx - w + 1] +
+              2 * lum[idx - 1] + 4 * lum[idx]     + 2 * lum[idx + 1] +
+              lum[idx + w - 1] + 2 * lum[idx + w] + lum[idx + w + 1]
+            ) / 16;
+            out[idx] = Math.max(0, Math.min(255, lum[idx] + amount * (lum[idx] - blur)));
+          }
+        }
+        return out;
+      }
+
+      // Industry-standard photo pipeline: Grayscale -> CLAHE -> Unsharp Mask -> Thermal Gamma & Shadow Lift -> B/C -> CanvasDither
+      function ditherPhoto(source, targetWidth, brightness, contrast, claheClip, sharpen, mode, gamma = 2.0, shadowFloor = 35) {
+        const w = targetWidth;
+        const h = Math.max(1, Math.round((source.height / source.width) * w));
+        const work = document.createElement('canvas');
+        work.width = w;
+        work.height = h;
+        const wctx = work.getContext('2d');
+        wctx.drawImage(source, 0, 0, w, h);
+        const image = wctx.getImageData(0, 0, w, h);
+        const data = image.data;
+
+        let lum = new Float32Array(w * h);
+        for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+          lum[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        }
+
+        // 1. Standard CLAHE: restores local facial contours & contrast even in backlit rooms
+        if (claheClip > 0) {
+          lum = applyCLAHE(lum, w, h, claheClip, 6, 6);
+        }
+
+        // 2. Standard Unsharp Mask: sharpens eyes, eyebrows, nose, lips & hair outline
+        if (sharpen > 0) {
+          lum = applyUnsharpMask(lum, w, h, sharpen);
+        }
+
+        // 3. Thermal Dot-Gain Compensation (Gamma Lift + Shadow Floor) + Linear Brightness/Contrast
+        const safeGamma = Math.max(0.5, gamma);
+        const floor = Math.max(0, Math.min(140, shadowFloor));
+        const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+        for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+          const norm = Math.max(0, Math.min(1, lum[p] / 255));
+          const lifted = Math.pow(norm, 1 / safeGamma) * 255;
+          const bc = factor * (lifted - 128) + 128 + brightness;
+          const floored = floor + (Math.max(0, Math.min(255, bc)) / 255) * (255 - floor);
+          const v = Math.max(0, Math.min(255, Math.round(floored)));
+          data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+        }
+
+        // 4. Precision Float32 Serpentine dithering (avoids canvas-dither's Math.floor/Uint8 dark bias)
+        if (mode !== 'grayscale') {
+          const buf = new Float32Array(w * h);
+          for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+            buf[p] = data[i];
+          }
+          if (mode === 'threshold') {
+            for (let p = 0; p < buf.length; p += 1) {
+              const v = buf[p] < 128 ? 0 : 255;
+              const i = p * 4;
+              data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+            }
+          } else if (mode === 'bayer') {
+            const B4 = [
+              [ 0,  8,  2, 10],
+              [12,  4, 14,  6],
+              [ 3, 11,  1,  9],
+              [15,  7, 13,  5],
+            ];
+            for (let y = 0; y < h; y += 1) {
+              const row = B4[y & 3];
+              for (let x = 0; x < w; x += 1) {
+                const idx = y * w + x;
+                const thresh = ((row[x & 3] + 0.5) / 16) * 255;
+                const v = buf[idx] < thresh ? 0 : 255;
+                const i = idx * 4;
+                data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+              }
+            }
+          } else {
+            const spread = (x, y, err) => {
+              if (x >= 0 && x < w && y >= 0 && y < h) buf[y * w + x] += err;
+            };
+            for (let y = 0; y < h; y += 1) {
+              const reverse = (y & 1) === 1;
+              const dir = reverse ? -1 : 1;
+              const startX = reverse ? w - 1 : 0;
+              const endX = reverse ? -1 : w;
+              for (let x = startX; x !== endX; x += dir) {
+                const idx = y * w + x;
+                const oldVal = buf[idx];
+                const nextVal = oldVal < 128 ? 0 : 255;
+                const err = oldVal - nextVal;
+                const i = idx * 4;
+                data[i] = nextVal; data[i + 1] = nextVal; data[i + 2] = nextVal; data[i + 3] = 255;
+                if (mode === 'atkinson') {
+                  const part = err / 8;
+                  spread(x + dir, y, part);
+                  spread(x + 2 * dir, y, part);
+                  spread(x - dir, y + 1, part);
+                  spread(x, y + 1, part);
+                  spread(x + dir, y + 1, part);
+                  spread(x, y + 2, part);
+                } else {
+                  // Serpentine Floyd-Steinberg (100% error diffusion — smooth continuous gray like 영수증사진기®)
+                  spread(x + dir, y, (err * 7) / 16);
+                  spread(x - dir, y + 1, (err * 3) / 16);
+                  spread(x, y + 1, (err * 5) / 16);
+                  spread(x + dir, y + 1, (err * 1) / 16);
+                }
+              }
+            }
+          }
+        }
+        wctx.putImageData(image, 0, 0);
+        return work;
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const word of words) {
+          const next = line ? `${line} ${word}` : word;
+          if (ctx.measureText(next).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = next;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawRule(ctx, y, inset, width) {
+        ctx.save();
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(inset, y);
+        ctx.lineTo(width - inset, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderAll() {
+        document.getElementById('photoStatus').textContent = state.photoLabel;
+        document.getElementById('valTextThreshold').textContent = String(state.textThreshold);
+        document.getElementById('valLogoThreshold').textContent = String(state.logoThreshold);
+        document.getElementById('valBrightness').textContent = (state.brightness >= 0 ? '+' : '') + state.brightness;
+        document.getElementById('valGamma').textContent = state.gamma.toFixed(1);
+        document.getElementById('valShadowFloor').textContent = String(state.shadowFloor);
+        document.getElementById('valContrast').textContent = (state.contrast >= 0 ? '+' : '') + state.contrast;
+        document.getElementById('valClahe').textContent = state.claheClip > 0 ? state.claheClip.toFixed(1) : 'OFF';
+        document.getElementById('valSharpen').textContent = state.sharpen > 0 ? state.sharpen.toFixed(1) : 'OFF';
+        document.getElementById('valInset').textContent = state.inset + 'px';
+        document.getElementById('valTopMargin').textContent = state.topMargin + 'px';
+        document.getElementById('valBottomMargin').textContent = state.bottomMargin + 'px';
+        document.getElementById('valFeedLines').textContent = state.feedBeforeCut + '줄';
+        document.getElementById('valScale').textContent = Math.round(state.fontScale * 100) + '%';
+
+        document.getElementById('presetSummary').textContent =
+          `textThreshold=${state.textThreshold} | logoThreshold=${state.logoThreshold} | brightness=${state.brightness} | gamma=${state.gamma} | shadowFloor=${state.shadowFloor} | contrast=${state.contrast} | clahe=${state.claheClip} | sharpen=${state.sharpen} | dither=${state.ditherMode} | inset=${state.inset} | topMargin=${state.topMargin} | bottomMargin=${state.bottomMargin} | feedBeforeCut=${state.feedBeforeCut} | fontScale=${state.fontScale}`;
+
+        const perfume = perfumes[state.typeKey];
+        const width = 576;
+        const inset = state.inset;
+        const textWidth = width - inset * 2;
+        const photo = state.rawPhoto
+          ? ditherPhoto(state.rawPhoto, textWidth, state.brightness, state.contrast, state.claheClip, state.sharpen, state.ditherMode, state.gamma, state.shadowFloor)
+          : null;
+        const topPadding = state.topMargin;
+        const bottomPadding = state.bottomMargin;
+        const s = state.fontScale;
+
+        const labelSz = Math.round(20 * s);
+        const titleSz = Math.round(36 * s);
+        const artistSz = Math.round(22 * s);
+        const descSz = Math.round(25 * s);
+        const footerSz = Math.round(21 * s);
+        const descLH = Math.round(36 * s);
+        const footerLH = Math.round(31 * s);
+
+        const descriptionFont = `700 ${descSz}px "Gowun Batang", serif`;
+        const footerMessageFont = `700 ${footerSz}px "Gowun Batang", serif`;
+
+        const probe = document.createElement('canvas').getContext('2d');
+        probe.font = descriptionFont;
+        const descriptionLines = wrapCanvasText(probe, perfume.description, textWidth);
+        probe.font = footerMessageFont;
+        const footerMessageLines = wrapCanvasText(probe, RECEIPT_FOOTER_MESSAGE, textWidth);
+
+        const hasLogo = Boolean(logoImage && logoImage.naturalWidth > 0);
+        const logoWidth = Math.round(152 * s);
+        const logoHeight = hasLogo
+          ? Math.round((logoImage.naturalHeight / logoImage.naturalWidth) * logoWidth)
+          : 34;
+
+        const photoScale = photo ? Math.min(textWidth / photo.width, 660 / photo.height) : 0;
+        const photoWidth = photo ? Math.round(photo.width * photoScale) : 0;
+        const photoHeight = photo ? Math.round(photo.height * photoScale) : 0;
+
+        if (state.photoOnly && photo) {
+          const height = Math.ceil((topPadding + photoHeight + bottomPadding) / 8) * 8;
+          const canvas = document.getElementById('printCanvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(photo, Math.round((width - photoWidth) / 2), topPadding, photoWidth, photoHeight);
+          ctx.restore();
+          const url = canvas.toDataURL('image/png');
+          document.getElementById('previewImg').src = url;
+          document.getElementById('downloadBtn').href = url;
+          document.getElementById('dimMeta').textContent = `${width} × ${height} px (사진만)`;
+          return;
+        }
+
+        const perfumeDisplayName = perfume.koreanName || perfume.name;
+        const artistCredit = perfume.artist ? `${perfume.artist} 작가` : '';
+
+        let measureY = topPadding;
+        if (photo) {
+          measureY += labelSz + 20 + photoHeight + 24 + 24;
+        } else {
+          measureY += labelSz + 20 + 24;
+        }
+        measureY += labelSz + 20;
+        if (artistCredit) {
+          measureY += titleSz + 14 + artistSz + 22;
+        } else {
+          measureY += titleSz + 24;
+        }
+        measureY += descriptionLines.length * descLH + 18 + 24;
+        measureY += labelSz + 16;
+        measureY += Math.max(0, footerMessageLines.length - 1) * footerLH + footerSz + 2;
+        measureY += 22 + logoHeight;
+
+        const height = Math.ceil((measureY + bottomPadding) / 8) * 8;
+        const canvas = document.getElementById('printCanvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#000000';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        let y = topPadding;
+        ctx.font = `600 ${labelSz}px "DM Sans", sans-serif`;
+        ctx.fillText('PERSONAL SCENT RECEIPT', width / 2, y);
+
+        let photoTopY = 0;
+        if (photo) {
+          y += labelSz + 20;
+          photoTopY = y;
+          y += photoHeight + 24;
+          drawRule(ctx, y, inset, width);
+          y += 24;
+        } else {
+          y += labelSz + 20;
+          drawRule(ctx, y, inset, width);
+          y += 24;
+        }
+
+        ctx.font = `600 ${labelSz}px "DM Sans", sans-serif`;
+        ctx.fillText('YOUR MATCH', width / 2, y);
+        y += labelSz + 20;
+
+        ctx.font = `700 ${titleSz}px "Gowun Batang", serif`;
+        ctx.fillText(perfumeDisplayName, width / 2, y);
+        if (artistCredit) {
+          y += titleSz + 14;
+          ctx.font = `700 ${artistSz}px "Gowun Batang", serif`;
+          ctx.fillText(artistCredit, width / 2, y);
+          y += artistSz + 22;
+        } else {
+          y += titleSz + 24;
+        }
+
+        ctx.font = descriptionFont;
+        for (const line of descriptionLines) {
+          ctx.fillText(line, width / 2, y);
+          y += descLH;
+        }
+
+        y += 18;
+        drawRule(ctx, y, inset, width);
+        y += 24;
+
+        ctx.font = `600 ${labelSz}px "DM Sans", "Gowun Batang", sans-serif`;
+        ctx.fillText(
+          new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date()),
+          width / 2,
+          y,
+        );
+        y += labelSz + 16;
+
+        ctx.font = footerMessageFont;
+        for (let i = 0; i < footerMessageLines.length; i++) {
+          ctx.fillText(footerMessageLines[i], width / 2, y);
+          y += i < footerMessageLines.length - 1 ? footerLH : footerSz + 2;
+        }
+
+        const logoTopY = y + 22;
+
+        // Pass A: Text & rules crisp binarization
+        const imgData = ctx.getImageData(0, 0, width, height);
+        const px = imgData.data;
+        for (let i = 0; i < px.length; i += 4) {
+          const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          const v = lum < state.textThreshold ? 0 : 255;
+          px[i] = v; px[i + 1] = v; px[i + 2] = v; px[i + 3] = 255;
+        }
+        ctx.putImageData(imgData, 0, 0);
+
+        // Pass B: Aroma:Mood logo with independent threshold
+        if (hasLogo && logoImage) {
+          const lc = document.createElement('canvas');
+          lc.width = logoWidth;
+          lc.height = logoHeight;
+          const lctx = lc.getContext('2d');
+          lctx.fillStyle = '#ffffff';
+          lctx.fillRect(0, 0, logoWidth, logoHeight);
+          lctx.drawImage(logoImage, 0, 0, logoWidth, logoHeight);
+          const ldata = lctx.getImageData(0, 0, logoWidth, logoHeight);
+          const lp = ldata.data;
+          for (let i = 0; i < lp.length; i += 4) {
+            const lum = 0.299 * lp[i] + 0.587 * lp[i + 1] + 0.114 * lp[i + 2];
+            const v = lum < state.logoThreshold ? 0 : 255;
+            lp[i] = v; lp[i + 1] = v; lp[i + 2] = v; lp[i + 3] = 255;
+          }
+          lctx.putImageData(ldata, 0, 0);
+          ctx.drawImage(lc, Math.round((width - logoWidth) / 2), logoTopY);
+        } else {
+          ctx.font = `700 ${Math.round(32 * s)}px "DM Sans", sans-serif`;
+          ctx.fillText('AROMA:MOOD', width / 2, logoTopY);
+        }
+
+        if (photo) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(photo, Math.round((width - photoWidth) / 2), photoTopY, photoWidth, photoHeight);
+          ctx.restore();
+        }
+
+        const url = canvas.toDataURL('image/png');
+        document.getElementById('previewImg').src = url;
+        document.getElementById('downloadBtn').href = url;
+        document.getElementById('dimMeta').textContent = `${width} × ${height} px`;
+      }
+
+      loadSavedConfig();
+
+      if (sessionStorage.getItem(SESSION_KEY) === '1') {
+        unlock();
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { if (!app.hidden) renderAll(); });
+      }
+    })();
+  </script>
+</body>
+</html>

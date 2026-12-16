@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react'
+import ReceiptPrinterEncoder from '@point-of-sale/receipt-printer-encoder'
 import aromaMoodLogo from './assets/aroma-mood-logo.svg'
 import ieumLogo from './assets/ieum-logo.png'
 import type { TypeCode } from './types'
@@ -12,6 +13,69 @@ const QUIZ_WARN_REMAINING_SECONDS = 30
 const RESULT_IDLE_SECONDS = copy.result.returnAfterSeconds > 0 ? copy.result.returnAfterSeconds : 120
 const RECEIPT_FOOTER_MESSAGE = '<동상이몽> 전시의 여운을 아로마무드의 향기로 이어가 보세요.'
 const TEST_LOG_STORAGE_KEY = 'scentCuration_testLogs_v1'
+const PRINT_CONFIG_STORAGE_KEY = 'scentCuration_printConfig_v4'
+
+type DitherMode = 'atkinson' | 'floydsteinberg' | 'bayer' | 'threshold' | 'grayscale'
+
+type PrintConfig = {
+  textThreshold: number
+  logoThreshold: number
+  brightness: number
+  gamma: number
+  shadowFloor: number
+  contrast: number
+  claheClip: number
+  sharpen: number
+  ditherMode: DitherMode
+  inset: number
+  topMargin: number
+  bottomMargin: number
+  feedBeforeCut: number
+  fontScale: number
+}
+
+const DEFAULT_PRINT_CONFIG: PrintConfig = {
+  textThreshold: 140,
+  logoThreshold: 210,
+  brightness: 0,
+  gamma: 1.55,
+  shadowFloor: 0,
+  contrast: 8,
+  claheClip: 1.5,
+  sharpen: 0.6,
+  ditherMode: 'floydsteinberg',
+  inset: 20,
+  topMargin: 0,
+  bottomMargin: 0,
+  feedBeforeCut: 2,
+  fontScale: 0.95,
+}
+
+const VALID_DITHER_MODES: readonly DitherMode[] = ['atkinson', 'floydsteinberg', 'bayer', 'threshold', 'grayscale']
+
+function normalizePrintConfig(raw: Partial<PrintConfig> | null | undefined): PrintConfig {
+  if (!raw || typeof raw !== 'object') return DEFAULT_PRINT_CONFIG
+  const mode =
+    typeof raw.ditherMode === 'string' && (VALID_DITHER_MODES as readonly string[]).includes(raw.ditherMode)
+      ? (raw.ditherMode as DitherMode)
+      : DEFAULT_PRINT_CONFIG.ditherMode
+  return {
+    textThreshold: typeof raw.textThreshold === 'number' ? raw.textThreshold : DEFAULT_PRINT_CONFIG.textThreshold,
+    logoThreshold: typeof raw.logoThreshold === 'number' ? raw.logoThreshold : DEFAULT_PRINT_CONFIG.logoThreshold,
+    brightness: typeof raw.brightness === 'number' ? raw.brightness : DEFAULT_PRINT_CONFIG.brightness,
+    gamma: typeof raw.gamma === 'number' ? raw.gamma : DEFAULT_PRINT_CONFIG.gamma,
+    shadowFloor: typeof raw.shadowFloor === 'number' ? raw.shadowFloor : DEFAULT_PRINT_CONFIG.shadowFloor,
+    contrast: typeof raw.contrast === 'number' ? raw.contrast : DEFAULT_PRINT_CONFIG.contrast,
+    claheClip: typeof raw.claheClip === 'number' ? raw.claheClip : DEFAULT_PRINT_CONFIG.claheClip,
+    sharpen: typeof raw.sharpen === 'number' ? raw.sharpen : DEFAULT_PRINT_CONFIG.sharpen,
+    ditherMode: mode,
+    inset: typeof raw.inset === 'number' ? raw.inset : DEFAULT_PRINT_CONFIG.inset,
+    topMargin: typeof raw.topMargin === 'number' ? raw.topMargin : DEFAULT_PRINT_CONFIG.topMargin,
+    bottomMargin: typeof raw.bottomMargin === 'number' ? raw.bottomMargin : DEFAULT_PRINT_CONFIG.bottomMargin,
+    feedBeforeCut: typeof raw.feedBeforeCut === 'number' ? raw.feedBeforeCut : DEFAULT_PRINT_CONFIG.feedBeforeCut,
+    fontScale: typeof raw.fontScale === 'number' ? raw.fontScale : DEFAULT_PRINT_CONFIG.fontScale,
+  }
+}
 
 type TestLogEntry = {
   id: string
@@ -39,8 +103,16 @@ function appendTestLog(typeCode: TypeCode, perfumeName: string): string | null {
     const list: TestLogEntry[] = Array.isArray(parsed) ? parsed : []
     const { date, time, timestamp } = getLocalDateParts()
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-    list.push({ id, date, time, timestamp, typeCode, perfumeName, printed: false })
+    const entry: TestLogEntry = { id, date, time, timestamp, typeCode, perfumeName, printed: false }
+    list.push(entry)
     window.localStorage.setItem(TEST_LOG_STORAGE_KEY, JSON.stringify(list))
+    void window
+      .fetch('/api/logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry),
+      })
+      .catch(() => {})
     return id
   } catch {
     return null
@@ -58,6 +130,13 @@ function markTestLogPrinted(logId: string | null) {
     if (target && !target.printed) {
       target.printed = true
       window.localStorage.setItem(TEST_LOG_STORAGE_KEY, JSON.stringify(list))
+      void window
+        .fetch('/api/logs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: logId, printed: true }),
+        })
+        .catch(() => {})
     }
   } catch {
     // Ignore storage errors in restricted browser contexts.
@@ -81,9 +160,7 @@ function App() {
   const [cameraError, setCameraError] = useState('')
   const [cameraMessage, setCameraMessage] = useState('카메라가 준비되면 촬영 버튼을 눌러주세요.')
   const [countdown, setCountdown] = useState<number | null>(null)
-  const [brightness, setBrightness] = useState(0)
-  const [contrast, setContrast] = useState(0)
-  const [ditherMode, setDitherMode] = useState<'atkinson' | 'floyd-steinberg'>('atkinson')
+  const printConfigRef = useRef<PrintConfig>(DEFAULT_PRINT_CONFIG)
   const [photoCanvas, setPhotoCanvas] = useState<HTMLCanvasElement | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [receiptPreview, setReceiptPreview] = useState('')
@@ -164,9 +241,6 @@ function App() {
     setCameraOpen(false)
     setCameraError('')
     setCameraMessage('카메라가 준비되면 촬영 버튼을 눌러주세요.')
-    setBrightness(0)
-    setContrast(0)
-    setDitherMode('atkinson')
     setPreviewOpen(false)
     setPrinting(false)
     setPhotoCanvas(null)
@@ -186,11 +260,53 @@ function App() {
     }
     if (document.fonts?.load) {
       void document.fonts.load('700 19px "Pretendard"')
+      void document.fonts.load('600 19px "Pretendard"')
       void document.fonts.load('500 19px "Pretendard"')
       void document.fonts.load('400 19px "Gowun Batang"')
       void document.fonts.load('700 22px "Gowun Batang"')
     }
   }, [])
+
+  // Sync live print calibration settings saved from /ScentCuration/admin/
+  const refreshPrintConfig = useCallback(async (): Promise<PrintConfig> => {
+    let latest: PrintConfig = printConfigRef.current
+    try {
+      const local = window.localStorage.getItem(PRINT_CONFIG_STORAGE_KEY)
+      if (local) latest = normalizePrintConfig(JSON.parse(local))
+    } catch {}
+    try {
+      const res = await window.fetch('/api/print-config', { cache: 'no-store' })
+      if (res.ok) {
+        const cfg = await res.json()
+        if (cfg && typeof cfg === 'object') {
+          latest = normalizePrintConfig(cfg)
+        }
+      }
+    } catch {}
+    printConfigRef.current = latest
+    return latest
+  }, [])
+
+  useEffect(() => {
+    void refreshPrintConfig()
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === PRINT_CONFIG_STORAGE_KEY && e.newValue) {
+        try {
+          const next = normalizePrintConfig(JSON.parse(e.newValue))
+          printConfigRef.current = next
+        } catch {}
+      }
+    }
+    const onFocus = () => {
+      void refreshPrintConfig()
+    }
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [refreshPrintConfig])
 
   // Requirement 1: 90s idle timer on question pages (01~08).
   // Resets ONLY when advancing into/to the next question page (quizTimerResetKey),
@@ -271,8 +387,8 @@ function App() {
     if (nextStep < questions.length) setQuizTimerResetKey((k) => k + 1)
   }
 
-  const makeReceipt = (photo: HTMLCanvasElement | null) => {
-    const canvas = drawReceipt(perfume, photo, logoImageRef.current)
+  const makeReceipt = (photo: HTMLCanvasElement | null, cfg: PrintConfig = printConfigRef.current) => {
+    const canvas = drawReceipt(perfume, photo, logoImageRef.current, cfg)
     if (receiptCanvasRef.current) {
       receiptCanvasRef.current.width = canvas.width
       receiptCanvasRef.current.height = canvas.height
@@ -283,7 +399,8 @@ function App() {
     return image
   }
 
-  const queuePrint = () => {
+  const queuePrint = async (cfgOverride?: PrintConfig) => {
+    const activeCfg = cfgOverride ?? (await refreshPrintConfig())
     touchResultActivity()
     markTestLogPrinted(currentLogIdRef.current)
     setPrinting(true)
@@ -292,19 +409,72 @@ function App() {
     setPreviewOpen(false)
     if (printTimerRef.current !== null) window.clearTimeout(printTimerRef.current)
     printTimerRef.current = window.setTimeout(() => restart(), 30000)
+
+    // Try standard ReceiptPrinterEncoder 1:1 ESC/POS direct RAW thermal print on offline kiosk server first.
+    const targetCanvas = receiptCanvasRef.current
+    if (targetCanvas && targetCanvas.width > 0 && targetCanvas.height > 0) {
+      try {
+        let escPosCanvas = targetCanvas
+        if (rawPhotoRef.current && activeCfg.ditherMode === 'grayscale') {
+          const fsPhoto = ditherPhoto(
+            rawPhotoRef.current,
+            activeCfg.brightness,
+            activeCfg.contrast,
+            activeCfg.claheClip,
+            activeCfg.sharpen,
+            'floydsteinberg',
+            activeCfg.gamma,
+            activeCfg.shadowFloor,
+          )
+          escPosCanvas = drawReceipt(perfume, fsPhoto, logoImageRef.current, activeCfg)
+        }
+        const encoder = new ReceiptPrinterEncoder({
+          language: 'esc-pos',
+          imageMode: 'raster',
+          feedBeforeCut: activeCfg.feedBeforeCut,
+        })
+        const encoded = encoder
+          .initialize()
+          .align('center')
+          .image(escPosCanvas, escPosCanvas.width, escPosCanvas.height, 'threshold', 128)
+          .cut('partial')
+          .encode()
+        const rawEscPosBase64 = uint8ToBase64(encoded)
+        const res = await window.fetch('/api/print-raw', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rawEscPosBase64 }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          if (data && data.ok) {
+            // Direct ESC/POS succeeded — return to home cleanly after short confirmation pause.
+            if (printTimerRef.current !== null) window.clearTimeout(printTimerRef.current)
+            printTimerRef.current = window.setTimeout(() => restart(), 2500)
+            return
+          }
+        }
+      } catch {
+        // Offline /api/print-raw unavailable (e.g. GitHub Pages) — fall back to browser print.
+      }
+    }
+
     window.requestAnimationFrame(() => window.print())
   }
 
-  const printResultOnly = () => {
+  const printResultOnly = async () => {
     touchResultActivity()
+    const latestCfg = await refreshPrintConfig()
     setPhotoCanvas(null)
-    makeReceipt(null)
-    queuePrint()
+    rawPhotoRef.current = null
+    makeReceipt(null, latestCfg)
+    void queuePrint(latestCfg)
   }
 
-  const openPreview = () => {
+  const openPreview = async () => {
     touchResultActivity()
-    makeReceipt(photoCanvas)
+    const latestCfg = await refreshPrintConfig()
+    makeReceipt(photoCanvas, latestCfg)
     setPreviewOpen(true)
   }
 
@@ -339,7 +509,7 @@ function App() {
         if (!streamRef.current) return
       }
       const raw = document.createElement('canvas')
-      raw.width = 512
+      raw.width = 536
       raw.height = Math.max(1, Math.round((raw.width * video.videoHeight) / video.videoWidth))
       const rawContext = raw.getContext('2d', { willReadFrequently: true })
       if (!rawContext) throw new Error('사진 캔버스를 만들 수 없습니다.')
@@ -349,14 +519,24 @@ function App() {
       rawContext.drawImage(video, 0, 0, raw.width, raw.height)
       rawContext.restore()
       rawPhotoRef.current = raw
-      const photo = ditherPhoto(raw, brightness, contrast, ditherMode)
+      const latestCfg = await refreshPrintConfig()
+      const photo = ditherPhoto(
+        raw,
+        latestCfg.brightness,
+        latestCfg.contrast,
+        latestCfg.claheClip,
+        latestCfg.sharpen,
+        latestCfg.ditherMode,
+        latestCfg.gamma,
+        latestCfg.shadowFloor,
+      )
       setPhotoCanvas(photo)
       stopCamera()
       setCameraOpen(false)
       setCountdown(null)
       countdownRunRef.current = false
-      makeReceipt(photo)
-      queuePrint()
+      makeReceipt(photo, latestCfg)
+      void queuePrint(latestCfg)
     } catch (error) {
       setCameraError(error instanceof Error ? error.message : '사진을 처리하지 못했습니다.')
       setCountdown(null)
@@ -612,47 +792,6 @@ function App() {
               {!streamRef.current && <div className="camera-placeholder">웹캠 미리보기</div>}
             </div>
             <p className="camera-message">{cameraError || cameraMessage}</p>
-            <div className="image-controls">
-              <label>
-                밝기{' '}
-                <input
-                  type="range"
-                  min="-60"
-                  max="60"
-                  value={brightness}
-                  onChange={(e) => {
-                    touchResultActivity()
-                    setBrightness(+e.target.value)
-                  }}
-                />
-              </label>
-              <label>
-                대비{' '}
-                <input
-                  type="range"
-                  min="-60"
-                  max="80"
-                  value={contrast}
-                  onChange={(e) => {
-                    touchResultActivity()
-                    setContrast(+e.target.value)
-                  }}
-                />
-              </label>
-              <label>
-                디더{' '}
-                <select
-                  value={ditherMode}
-                  onChange={(e) => {
-                    touchResultActivity()
-                    setDitherMode(e.target.value as 'atkinson' | 'floyd-steinberg')
-                  }}
-                >
-                  <option value="atkinson">Atkinson</option>
-                  <option value="floyd-steinberg">Floyd–Steinberg</option>
-                </select>
-              </label>
-            </div>
             <div className="camera-actions">
               <button
                 className="booth-button secondary"
@@ -705,7 +844,7 @@ function App() {
               >
                 PNG 저장
               </a>
-              <button className="booth-button primary" onClick={queuePrint}>
+              <button className="booth-button primary" onClick={() => void queuePrint()}>
                 인쇄하기
               </button>
             </div>
@@ -782,58 +921,226 @@ function QuadrantGraph({
 
 export default App
 
+function uint8ToBase64(bytes: Uint8Array) {
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  }
+  return window.btoa(bin)
+}
+
+function applyCLAHE(lum: Float32Array, w: number, h: number, clipLimit: number, tilesX = 6, tilesY = 6) {
+  if (clipLimit <= 0) return lum
+  const tileW = w / tilesX
+  const tileH = h / tilesY
+  const cdfs: Float32Array[][] = new Array(tilesY)
+
+  for (let ty = 0; ty < tilesY; ty += 1) {
+    cdfs[ty] = new Array(tilesX)
+    const y0 = Math.floor(ty * tileH)
+    const y1 = ty === tilesY - 1 ? h : Math.floor((ty + 1) * tileH)
+    for (let tx = 0; tx < tilesX; tx += 1) {
+      const x0 = Math.floor(tx * tileW)
+      const x1 = tx === tilesX - 1 ? w : Math.floor((tx + 1) * tileW)
+      const hist = new Uint32Array(256)
+      let count = 0
+      for (let y = y0; y < y1; y += 1) {
+        const row = y * w
+        for (let x = x0; x < x1; x += 1) {
+          const v = Math.max(0, Math.min(255, Math.round(lum[row + x])))
+          hist[v] += 1
+          count += 1
+        }
+      }
+      const limit = Math.max(1, Math.round((clipLimit * count) / 256))
+      let excess = 0
+      for (let i = 0; i < 256; i += 1) {
+        if (hist[i] > limit) {
+          excess += hist[i] - limit
+          hist[i] = limit
+        }
+      }
+      const redist = Math.floor(excess / 256)
+      const rem = excess - redist * 256
+      for (let i = 0; i < 256; i += 1) {
+        hist[i] += redist + (i < rem ? 1 : 0)
+      }
+      const cdf = new Float32Array(256)
+      let acc = 0
+      const scale = 255 / Math.max(1, count)
+      for (let i = 0; i < 256; i += 1) {
+        acc += hist[i]
+        cdf[i] = acc * scale
+      }
+      cdfs[ty][tx] = cdf
+    }
+  }
+
+  const out = new Float32Array(w * h)
+  for (let y = 0; y < h; y += 1) {
+    const fy = (y + 0.5) / tileH - 0.5
+    const ty0 = Math.max(0, Math.min(tilesY - 1, Math.floor(fy)))
+    const ty1 = Math.max(0, Math.min(tilesY - 1, ty0 + 1))
+    const wy = Math.max(0, Math.min(1, fy - ty0))
+    for (let x = 0; x < w; x += 1) {
+      const fx = (x + 0.5) / tileW - 0.5
+      const tx0 = Math.max(0, Math.min(tilesX - 1, Math.floor(fx)))
+      const tx1 = Math.max(0, Math.min(tilesX - 1, tx0 + 1))
+      const wx = Math.max(0, Math.min(1, fx - tx0))
+      const idx = y * w + x
+      const v = Math.max(0, Math.min(255, Math.round(lum[idx])))
+      const top = cdfs[ty0][tx0][v] * (1 - wx) + cdfs[ty0][tx1][v] * wx
+      const bot = cdfs[ty1][tx0][v] * (1 - wx) + cdfs[ty1][tx1][v] * wx
+      out[idx] = top * (1 - wy) + bot * wy
+    }
+  }
+  return out
+}
+
+function applyUnsharpMask(lum: Float32Array, w: number, h: number, amount: number) {
+  if (amount <= 0) return lum
+  const out = new Float32Array(w * h)
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const idx = y * w + x
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+        out[idx] = lum[idx]
+        continue
+      }
+      const blur =
+        (lum[idx - w - 1] +
+          2 * lum[idx - w] +
+          lum[idx - w + 1] +
+          2 * lum[idx - 1] +
+          4 * lum[idx] +
+          2 * lum[idx + 1] +
+          lum[idx + w - 1] +
+          2 * lum[idx + w] +
+          lum[idx + w + 1]) /
+        16
+      out[idx] = Math.max(0, Math.min(255, lum[idx] + amount * (lum[idx] - blur)))
+    }
+  }
+  return out
+}
+
 function ditherPhoto(
   source: HTMLCanvasElement,
   brightness: number,
   contrast: number,
-  mode: 'atkinson' | 'floyd-steinberg',
+  claheClip: number,
+  sharpen: number,
+  mode: DitherMode,
+  gamma = 2.0,
+  shadowFloor = 35,
 ) {
-  const width = source.width
-  const height = source.height
-  const sourceData = source.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, width, height).data
-  const gray = new Float32Array(width * height)
-  const factor = (259 * (contrast + 255)) / (255 * (259 - contrast))
-  for (let i = 0, p = 0; i < sourceData.length; i += 4, p++) {
-    const luminance = 0.299 * sourceData[i] + 0.587 * sourceData[i + 1] + 0.114 * sourceData[i + 2]
-    gray[p] = Math.max(0, Math.min(255, factor * (luminance - 128) + 128 + brightness))
+  const w = source.width
+  const h = source.height
+  const work = document.createElement('canvas')
+  work.width = w
+  work.height = h
+  const wctx = work.getContext('2d', { willReadFrequently: true })!
+  wctx.drawImage(source, 0, 0, w, h)
+  const image = wctx.getImageData(0, 0, w, h)
+  const data = image.data
+
+  let lum = new Float32Array(w * h)
+  for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+    lum[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]
   }
-  const pixels = new Uint8ClampedArray(width * height * 4)
-  const atkinson = [
-    [1, 0, 1 / 8],
-    [2, 0, 1 / 8],
-    [-1, 1, 1 / 8],
-    [0, 1, 1 / 8],
-    [1, 1, 1 / 8],
-    [0, 2, 1 / 8],
-  ]
-  const floyd = [
-    [1, 0, 7 / 16],
-    [-1, 1, 3 / 16],
-    [0, 1, 5 / 16],
-    [1, 1, 1 / 16],
-  ]
-  const offsets = mode === 'atkinson' ? atkinson : floyd
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = y * width + x
-      const old = gray[i]
-      const next = old < 128 ? 0 : 255
-      const p = i * 4
-      pixels[p] = pixels[p + 1] = pixels[p + 2] = next
-      pixels[p + 3] = 255
-      const error = old - next
-      for (const [dx, dy, share] of offsets) {
-        const xx = x + dx
-        const yy = y + dy
-        if (xx >= 0 && xx < width && yy >= 0 && yy < height) gray[yy * width + xx] += error * share
+
+  if (claheClip > 0) lum = applyCLAHE(lum, w, h, claheClip, 6, 6)
+  if (sharpen > 0) lum = applyUnsharpMask(lum, w, h, sharpen)
+
+  const safeGamma = Math.max(0.5, gamma)
+  const floor = Math.max(0, Math.min(140, shadowFloor))
+  const factor = (259 * (contrast + 255)) / (255 * (259 - contrast))
+  for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+    const norm = Math.max(0, Math.min(1, lum[p] / 255))
+    const lifted = Math.pow(norm, 1 / safeGamma) * 255
+    const bc = factor * (lifted - 128) + 128 + brightness
+    const floored = floor + (Math.max(0, Math.min(255, bc)) / 255) * (255 - floor)
+    const v = Math.max(0, Math.min(255, Math.round(floored)))
+    data[i] = v
+    data[i + 1] = v
+    data[i + 2] = v
+    data[i + 3] = 255
+  }
+
+  if (mode !== 'grayscale') {
+    const buf = new Float32Array(w * h)
+    for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+      buf[p] = data[i]
+    }
+    if (mode === 'threshold') {
+      for (let p = 0; p < buf.length; p += 1) {
+        const v = buf[p] < 128 ? 0 : 255
+        const i = p * 4
+        data[i] = v
+        data[i + 1] = v
+        data[i + 2] = v
+        data[i + 3] = 255
+      }
+    } else if (mode === 'bayer') {
+      const B4 = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5],
+      ]
+      for (let y = 0; y < h; y += 1) {
+        const row = B4[y & 3]
+        for (let x = 0; x < w; x += 1) {
+          const idx = y * w + x
+          const thresh = ((row[x & 3] + 0.5) / 16) * 255
+          const v = buf[idx] < thresh ? 0 : 255
+          const i = idx * 4
+          data[i] = v
+          data[i + 1] = v
+          data[i + 2] = v
+          data[i + 3] = 255
+        }
+      }
+    } else {
+      const spread = (x: number, y: number, err: number) => {
+        if (x >= 0 && x < w && y >= 0 && y < h) buf[y * w + x] += err
+      }
+      for (let y = 0; y < h; y += 1) {
+        const reverse = (y & 1) === 1
+        const dir = reverse ? -1 : 1
+        const startX = reverse ? w - 1 : 0
+        const endX = reverse ? -1 : w
+        for (let x = startX; x !== endX; x += dir) {
+          const idx = y * w + x
+          const oldVal = buf[idx]
+          const nextVal = oldVal < 128 ? 0 : 255
+          const err = oldVal - nextVal
+          const i = idx * 4
+          data[i] = nextVal
+          data[i + 1] = nextVal
+          data[i + 2] = nextVal
+          data[i + 3] = 255
+          if (mode === 'atkinson') {
+            const part = err / 8
+            spread(x + dir, y, part)
+            spread(x + 2 * dir, y, part)
+            spread(x - dir, y + 1, part)
+            spread(x, y + 1, part)
+            spread(x + dir, y + 1, part)
+            spread(x, y + 2, part)
+          } else {
+            spread(x + dir, y, (err * 7) / 16)
+            spread(x - dir, y + 1, (err * 3) / 16)
+            spread(x, y + 1, (err * 5) / 16)
+            spread(x + dir, y + 1, (err * 1) / 16)
+          }
+        }
       }
     }
   }
-  const output = document.createElement('canvas')
-  output.width = width
-  output.height = height
-  output.getContext('2d')!.putImageData(new ImageData(pixels, width, height), 0, 0)
-  return output
+
+  wctx.putImageData(image, 0, 0)
+  return work
 }
 
 function wrapCanvasText(context: CanvasRenderingContext2D, text: string, maxWidth: number) {
@@ -856,14 +1163,25 @@ function drawReceipt(
   perfume: (typeof window.fragranceQuizContent.perfumes)[TypeCode],
   photo: HTMLCanvasElement | null,
   logoImage: HTMLImageElement | null,
+  cfg: PrintConfig = DEFAULT_PRINT_CONFIG,
 ) {
   const width = 576
-  const inset = 38
+  const inset = cfg.inset
   const textWidth = width - inset * 2
-  const verticalPadding = 44
+  const topPadding = cfg.topMargin
+  const bottomPadding = cfg.bottomMargin
+  const s = cfg.fontScale
 
-  const descriptionFont = '19px "Gowun Batang", "Paperlogy", serif'
-  const footerMessageFont = '17px "Gowun Batang", "Paperlogy", serif'
+  const labelSz = Math.round(20 * s)
+  const titleSz = Math.round(36 * s)
+  const artistSz = Math.round(22 * s)
+  const descSz = Math.round(25 * s)
+  const footerSz = Math.round(21 * s)
+  const descriptionLineHeight = Math.round(36 * s)
+  const footerMessageLineHeight = Math.round(31 * s)
+
+  const descriptionFont = `700 ${descSz}px "Gowun Batang", "Paperlogy", serif`
+  const footerMessageFont = `700 ${footerSz}px "Gowun Batang", "Paperlogy", serif`
 
   const probe = document.createElement('canvas').getContext('2d')!
   probe.font = descriptionFont
@@ -873,88 +1191,85 @@ function drawReceipt(
   const footerMessageLines = wrapCanvasText(probe, RECEIPT_FOOTER_MESSAGE, textWidth)
 
   const hasLogo = Boolean(logoImage && logoImage.naturalWidth > 0)
-  const logoWidth = 117
+  const logoWidth = Math.round(152 * s)
   const logoHeight = hasLogo
     ? Math.round((logoImage!.naturalHeight / logoImage!.naturalWidth) * logoWidth)
-    : 28
+    : 34
 
-  const photoScale = photo ? Math.min(textWidth / photo.width, 620 / photo.height) : 0
+  const photoScale = photo ? Math.min(textWidth / photo.width, 660 / photo.height) : 0
   const photoWidth = photo ? Math.round(photo.width * photoScale) : 0
   const photoHeight = photo ? Math.round(photo.height * photoScale) : 0
-
-  const descriptionLineHeight = 29
-  const footerMessageLineHeight = 26
 
   const perfumeDisplayName = perfume.koreanName || perfume.name
   const artistCredit = perfume.artist ? `${perfume.artist} 작가` : ''
 
   // Pass 1: compute exact content height so top and bottom padding are strictly equal.
-  let measureY = verticalPadding
+  let measureY = topPadding
   if (photo) {
-    measureY += 16 + 24 // PERSONAL SCENT RECEIPT + direct gap to photo (no rule)
-    measureY += photoHeight + 28 // photo + gap to rule
-    measureY += 26 // rule + gap
+    measureY += labelSz + 20 // PERSONAL SCENT RECEIPT + direct gap to photo (no rule)
+    measureY += photoHeight + 24 // photo + gap to rule
+    measureY += 24 // rule + gap
   } else {
-    measureY += 16 + 22 // PERSONAL SCENT RECEIPT + gap to rule
-    measureY += 26 // rule + gap
+    measureY += labelSz + 20 // PERSONAL SCENT RECEIPT + gap to rule
+    measureY += 24 // rule + gap
   }
-  measureY += 16 + 22 // YOUR MATCH + gap
+  measureY += labelSz + 20 // YOUR MATCH + gap
   if (artistCredit) {
-    measureY += 28 + 10 // perfume name + gap to artist
-    measureY += 17 + 20 // artist credit + gap to description
+    measureY += titleSz + 14 // perfume name + gap to artist
+    measureY += artistSz + 22 // artist credit + gap to description
   } else {
-    measureY += 28 + 22 // unified Korean perfume name + comfortable gap to description (no rule)
+    measureY += titleSz + 24 // unified Korean perfume name + comfortable gap to description (no rule)
   }
   measureY += descriptionLines.length * descriptionLineHeight
   measureY += 18 // gap to rule
-  measureY += 26 // rule + gap
-  measureY += 16 + 16 // timestamp + gap
-  measureY += Math.max(0, footerMessageLines.length - 1) * footerMessageLineHeight + 17 // exhibition message
-  measureY += 24 + logoHeight // gap + bottom logo
+  measureY += 24 // rule + gap
+  measureY += labelSz + 16 // timestamp + gap
+  measureY += Math.max(0, footerMessageLines.length - 1) * footerMessageLineHeight + footerSz + 2 // exhibition message
+  measureY += 22 + logoHeight // gap + bottom logo
 
-  const height = Math.ceil(measureY + verticalPadding)
+  const height = Math.ceil((measureY + bottomPadding) / 8) * 8
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#fff'
+  ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, width, height)
-  ctx.fillStyle = '#161715'
+  ctx.fillStyle = '#000000'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
 
   // Pass 2: draw with exact same coordinates.
-  let y = verticalPadding
-  ctx.font = '16px "DM Sans", sans-serif'
+  let y = topPadding
+  ctx.font = `600 ${labelSz}px "DM Sans", sans-serif`
   ctx.fillText('PERSONAL SCENT RECEIPT', width / 2, y)
 
+  let photoTopY = 0
   if (photo) {
-    y += 16 + 24
-    ctx.drawImage(photo, Math.round((width - photoWidth) / 2), y, photoWidth, photoHeight)
-    y += photoHeight + 28
-    drawRule(ctx, y)
-    y += 26
+    y += labelSz + 20
+    photoTopY = y
+    y += photoHeight + 24
+    drawRule(ctx, y, inset, width)
+    y += 24
   } else {
-    y += 16 + 22
-    drawRule(ctx, y)
-    y += 26
+    y += labelSz + 20
+    drawRule(ctx, y, inset, width)
+    y += 24
   }
 
-  ctx.font = '16px "DM Sans", sans-serif'
+  ctx.font = `600 ${labelSz}px "DM Sans", sans-serif`
   ctx.fillText('YOUR MATCH', width / 2, y)
-  y += 16 + 22
+  y += labelSz + 20
 
-  ctx.font = '700 26px "Gowun Batang", "Paperlogy", serif'
+  ctx.font = `700 ${titleSz}px "Gowun Batang", "Paperlogy", serif`
   ctx.fillText(perfumeDisplayName, width / 2, y)
   if (artistCredit) {
-    y += 28 + 10
-    ctx.font = '500 16px "Gowun Batang", "Paperlogy", serif'
-    ctx.fillStyle = '#4a4c48'
+    y += titleSz + 14
+    ctx.font = `700 ${artistSz}px "Gowun Batang", "Paperlogy", serif`
+    ctx.fillStyle = '#000000'
     ctx.fillText(artistCredit, width / 2, y)
-    ctx.fillStyle = '#161715'
-    y += 17 + 20
+    y += artistSz + 22
   } else {
-    y += 28 + 22
+    y += titleSz + 24
   }
 
   ctx.textAlign = 'center'
@@ -965,43 +1280,84 @@ function drawReceipt(
   }
 
   y += 18
-  drawRule(ctx, y)
-  y += 26
+  drawRule(ctx, y, inset, width)
+  y += 24
 
   ctx.textAlign = 'center'
-  ctx.font = '16px "DM Sans", "Gowun Batang", sans-serif'
+  ctx.font = `600 ${labelSz}px "DM Sans", "Gowun Batang", sans-serif`
   ctx.fillText(
     new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date()),
     width / 2,
     y,
   )
-  y += 16 + 16
+  y += labelSz + 16
 
   ctx.font = footerMessageFont
   for (let i = 0; i < footerMessageLines.length; i++) {
     ctx.fillText(footerMessageLines[i], width / 2, y)
-    y += i < footerMessageLines.length - 1 ? footerMessageLineHeight : 17
+    y += i < footerMessageLines.length - 1 ? footerMessageLineHeight : footerSz + 2
   }
 
-  y += 24
+  const logoTopY = y + 22
+
+  // Pass A: Crisp 1-bit binarization for text & rules (threshold 140 — eliminates stroke bleeding).
+  const imgData = ctx.getImageData(0, 0, width, height)
+  const px = imgData.data
+  for (let i = 0; i < px.length; i += 4) {
+    const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]
+    const v = lum < cfg.textThreshold ? 0 : 255
+    px[i] = v
+    px[i + 1] = v
+    px[i + 2] = v
+    px[i + 3] = 255
+  }
+  ctx.putImageData(imgData, 0, 0)
+
+  // Pass B: Draw Aroma:Mood logo with higher threshold (210) so fine emblem strokes stay solid.
   if (hasLogo && logoImage) {
-    ctx.drawImage(logoImage, Math.round((width - logoWidth) / 2), y, logoWidth, logoHeight)
+    const logoCanvas = document.createElement('canvas')
+    logoCanvas.width = logoWidth
+    logoCanvas.height = logoHeight
+    const lctx = logoCanvas.getContext('2d')!
+    lctx.fillStyle = '#ffffff'
+    lctx.fillRect(0, 0, logoWidth, logoHeight)
+    lctx.drawImage(logoImage, 0, 0, logoWidth, logoHeight)
+    const ldata = lctx.getImageData(0, 0, logoWidth, logoHeight)
+    const lp = ldata.data
+    for (let i = 0; i < lp.length; i += 4) {
+      const lum = 0.299 * lp[i] + 0.587 * lp[i + 1] + 0.114 * lp[i + 2]
+      const v = lum < cfg.logoThreshold ? 0 : 255
+      lp[i] = v
+      lp[i + 1] = v
+      lp[i + 2] = v
+      lp[i + 3] = 255
+    }
+    lctx.putImageData(ldata, 0, 0)
+    ctx.drawImage(logoCanvas, Math.round((width - logoWidth) / 2), logoTopY)
   } else {
-    ctx.font = '700 27px "DM Sans", sans-serif'
-    ctx.fillText('AROMA:MOOD', width / 2, y)
+    ctx.font = `700 ${Math.round(32 * s)}px "DM Sans", sans-serif`
+    ctx.fillText('AROMA:MOOD', width / 2, logoTopY)
+  }
+
+  // Draw the processed photo AFTER thresholding so grayscale / dithered tones are preserved cleanly.
+  if (photo) {
+    ctx.save()
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(photo, Math.round((width - photoWidth) / 2), photoTopY, photoWidth, photoHeight)
+    ctx.restore()
   }
 
   return canvas
 }
 
-function drawRule(ctx: CanvasRenderingContext2D, y: number) {
+function drawRule(ctx: CanvasRenderingContext2D, y: number, inset = 20, width = 576) {
   ctx.save()
-  ctx.strokeStyle = '#20211e'
-  ctx.lineWidth = 1
-  ctx.setLineDash([4, 6])
+  ctx.strokeStyle = '#000000'
+  ctx.lineWidth = 2
+  ctx.setLineDash([6, 6])
   ctx.beginPath()
-  ctx.moveTo(34, y)
-  ctx.lineTo(542, y)
+  ctx.moveTo(inset, y)
+  ctx.lineTo(width - inset, y)
   ctx.stroke()
   ctx.restore()
 }

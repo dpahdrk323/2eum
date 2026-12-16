@@ -41,13 +41,16 @@ jobs:
           VITE_BASE_PATH=./ VITE_PUBLIC_DIR=.deploy-public npm run build
       - name: Assemble Pages site
         run: |
-          mkdir -p _site/pamphlet _site/ChristmasFairy _site/ScentCuration/src/data _site/ScentCuration/public/perfumes _site/ScentCuration/log
+          mkdir -p _site/pamphlet _site/ChristmasFairy _site/ScentCuration/src/data _site/ScentCuration/src/assets _site/ScentCuration/public/perfumes _site/ScentCuration/log _site/ScentCuration/admin/vendor
           cp index.html _site/index.html
           cp -R pamphlet/. _site/pamphlet/
           cp -R ChristmasFairy/dist/. _site/ChristmasFairy/
           cp ScentCuration/index.html _site/ScentCuration/index.html
           cp ScentCuration/log/index.html _site/ScentCuration/log/index.html
+          cp ScentCuration/admin/index.html _site/ScentCuration/admin/index.html
+          cp -R ScentCuration/admin/vendor/. _site/ScentCuration/admin/vendor/
           cp ScentCuration/src/data/fragranceQuizContent.js _site/ScentCuration/src/data/
+          cp ScentCuration/src/assets/aroma-mood-logo.svg _site/ScentCuration/src/assets/
           cp ScentCuration/public/perfumes/*.jpg _site/ScentCuration/public/perfumes/
           touch _site/.nojekyll
       - name: Upload Pages artifact

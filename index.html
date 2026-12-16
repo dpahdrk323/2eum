@@ -9,6 +9,28 @@
   <link rel="stylesheet" href="./pamphlet/styles.css" />
 </head>
 <body>
+  <!-- PC Architectural Sticky Navigation (Hidden on Mobile & Hidden over Poster) -->
+  <header class="pc-nav" id="pcNav" aria-label="전시 섹션 이동">
+    <div class="pc-nav-inner">
+      <a class="pc-nav-brand" href="#sec-cover" aria-label="표지로 이동">
+        <span class="pc-nav-wordmark">冬상이몽</span>
+      </a>
+      <span class="pc-nav-rule" aria-hidden="true"></span>
+      <nav class="pc-nav-links" aria-label="주요 섹션">
+        <a class="pc-nav-link" href="#sec-preface" data-section="sec-preface">서문</a>
+        <a class="pc-nav-link" href="#sec-map" data-section="sec-map">전시 지도</a>
+        <a class="pc-nav-link" href="#sec-artists" data-section="sec-artists">참여 작가</a>
+        <a class="pc-nav-link" href="#sec-programs" data-section="sec-programs">체험 안내</a>
+        <a class="pc-nav-link" href="#sec-partner" data-section="sec-partner">협력</a>
+        <a class="pc-nav-link" href="#sec-credits" data-section="sec-credits">크레딧</a>
+      </nav>
+      <a class="pc-nav-cta" href="./ScentCuration/">
+        <span>향기 테스트</span>
+        <span class="pc-nav-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </header>
+
   <div class="stage" id="stage">
     <main class="pamphlet-shell" id="pamphletShell" aria-label="전시 디지털 팜플렛">
       <div class="slides-viewport" id="slidesViewport">
@@ -88,48 +110,60 @@
 
                   <g transform="translate(52, 208)">
                     <rect width="102" height="28" rx="6" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1.2" />
-                    <text x="51" y="18.5" text-anchor="middle" fill="#fce7ca" font-size="11.5" font-weight="300" font-family="'BusanDandiGothic', sans-serif">잔향(殘香)</text>
+                    <text x="51" y="18.5" text-anchor="middle" fill="#fce7ca" font-size="11.5" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif">잔향(殘香)</text>
                   </g>
 
                   <g transform="translate(34, 134)">
                     <rect width="28" height="70" rx="6" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1.2" />
-                    <text x="14" y="35" text-anchor="middle" fill="#fce7ca" font-size="11" font-weight="300" font-family="'BusanDandiGothic', sans-serif" transform="rotate(-90 14 35)" dy="4">공명(共鳴)</text>
+                    <text x="14" y="35" text-anchor="middle" fill="#fce7ca" font-size="11" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif" transform="rotate(-90 14 35)" dy="4">공명(共鳴)</text>
                   </g>
 
                   <g transform="translate(124, 102)">
                     <rect width="28" height="70" rx="6" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1.2" />
-                    <text x="14" y="35" text-anchor="middle" fill="#fce7ca" font-size="11" font-weight="300" font-family="'BusanDandiGothic', sans-serif" transform="rotate(90 14 35)" dy="4">온기(溫氣)</text>
+                    <text x="14" y="35" text-anchor="middle" fill="#fce7ca" font-size="11" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif" transform="rotate(90 14 35)" dy="4">온기(溫氣)</text>
                   </g>
 
                   <g transform="translate(192, 38)">
                     <rect width="62" height="24" rx="3" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1" />
-                    <text x="31" y="15.5" text-anchor="middle" fill="#fce7ca" font-size="9" font-weight="300" font-family="'BusanDandiGothic', sans-serif">작가의 겨울</text>
+                    <text x="31" y="15.5" text-anchor="middle" fill="#fce7ca" font-size="9" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif">작가의 겨울</text>
                   </g>
 
                   <g transform="translate(240, 114)">
                     <rect width="50" height="32" rx="3" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1" />
-                    <text x="25" y="14" text-anchor="middle" fill="#fce7ca" font-size="8" font-weight="300" font-family="'BusanDandiGothic', sans-serif">나의 겨울은</text>
-                    <text x="25" y="25" text-anchor="middle" fill="#fce7ca" font-size="8" font-weight="300" font-family="'BusanDandiGothic', sans-serif">무슨 향일까?</text>
+                    <text x="25" y="14" text-anchor="middle" fill="#fce7ca" font-size="8" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif">나의 겨울은</text>
+                    <text x="25" y="25" text-anchor="middle" fill="#fce7ca" font-size="8" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif">무슨 향일까?</text>
                   </g>
                 </svg>
               </div>
 
               <ol class="zone-list">
                 <li>
-                  <p class="zone-name">전시 1. 잔향 (殘香) : 겨울의 향기</p>
-                  <p class="zone-artists">강선아 | 박혜신</p>
+                  <span class="zone-index" aria-hidden="true">01</span>
+                  <div class="zone-info">
+                    <p class="zone-name">전시 1. 잔향 (殘香) : 겨울의 향기</p>
+                    <p class="zone-artists">강선아 | 박혜신</p>
+                  </div>
                 </li>
                 <li>
-                  <p class="zone-name">전시 2. 공명 (共鳴) : 겨울의 소리</p>
-                  <p class="zone-artists">강선아 | 박혜신 | 권한솔</p>
+                  <span class="zone-index" aria-hidden="true">02</span>
+                  <div class="zone-info">
+                    <p class="zone-name">전시 2. 공명 (共鳴) : 겨울의 소리</p>
+                    <p class="zone-artists">강선아 | 박혜신 | 권한솔</p>
+                  </div>
                 </li>
                 <li>
-                  <p class="zone-name">전시 3. 온기 (溫氣) : 겨울의 손길</p>
-                  <p class="zone-artists">강선아 | 권한솔 | 박태현 | 박혜신</p>
+                  <span class="zone-index" aria-hidden="true">03</span>
+                  <div class="zone-info">
+                    <p class="zone-name">전시 3. 온기 (溫氣) : 겨울의 손길</p>
+                    <p class="zone-artists">강선아 | 권한솔 | 박태현 | 박혜신</p>
+                  </div>
                 </li>
                 <li>
-                  <p class="zone-name">전시 4. 나만의 겨울</p>
-                  <p class="zone-artists">작가의 겨울 | 나의 겨울은 무슨 향일까?</p>
+                  <span class="zone-index" aria-hidden="true">04</span>
+                  <div class="zone-info">
+                    <p class="zone-name">전시 4. 나만의 겨울</p>
+                    <p class="zone-artists">작가의 겨울 | 나의 겨울은 무슨 향일까?</p>
+                  </div>
                 </li>
               </ol>
             </div>
@@ -236,7 +270,10 @@
                   <li>2. 결과에 맞는 시향 카드 찾기</li>
                   <li>3. 유형에 맞는 향기 설명을 읽어보고 시향 카드에 뿌려보기</li>
                 </ol>
-                <a class="editorial-link" href="./ScentCuration/">겨울 향기 찾기 테스트 바로가기 →</a>
+                <a class="editorial-link editorial-link--pill" href="./ScentCuration/">
+                  <span>겨울 향기 찾기 테스트 바로가기</span>
+                  <span class="link-arrow" aria-hidden="true">→</span>
+                </a>
               </article>
 
               <article class="program-block program-block--right">
@@ -378,6 +415,7 @@
 
               <ul class="scent-list">
                 <li>
+                  <span class="scent-num">01</span>
                   <div class="scent-row-top">
                     <span class="scent-work">〈눈 오는 풍경〉</span>
                     <span class="scent-artist">박혜신 작가</span>
@@ -385,6 +423,7 @@
                   <p class="scent-note">따뜻한 앰버 우디</p>
                 </li>
                 <li>
+                  <span class="scent-num">02</span>
                   <div class="scent-row-top">
                     <span class="scent-work">〈나무 그림자〉</span>
                     <span class="scent-artist">박혜신 작가</span>
@@ -392,6 +431,7 @@
                   <p class="scent-note">서늘하고 곧게 뻗은 드라이 우디</p>
                 </li>
                 <li>
+                  <span class="scent-num">03</span>
                   <div class="scent-row-top">
                     <span class="scent-work">〈둥지(겨울)〉</span>
                     <span class="scent-artist">강선아 작가</span>
@@ -404,7 +444,10 @@
                 입구에서 받은 시향지에서 겨울의 포근함과 맑은 공기를 직접 맡아 보세요.
               </p>
 
-              <a class="editorial-link" href="./ScentCuration/">나만의 겨울 향기 찾아보기 →</a>
+              <a class="editorial-link editorial-link--pill" href="./ScentCuration/">
+                <span>나만의 겨울 향기 찾아보기</span>
+                <span class="link-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
           </section>
 

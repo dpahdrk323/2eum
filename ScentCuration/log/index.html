@@ -359,13 +359,37 @@
       return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     }
 
+    let diskLogsCache = [];
+
     function readLogs() {
+      let localList = [];
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        localList = Array.isArray(parsed) ? parsed : [];
       } catch {
-        return [];
+        localList = [];
+      }
+      const map = new Map();
+      for (const item of [...diskLogsCache, ...localList]) {
+        if (!item || !item.id) continue;
+        const prev = map.get(item.id);
+        map.set(item.id, prev ? { ...prev, ...item, printed: Boolean(prev.printed || item.printed) } : item);
+      }
+      return Array.from(map.values()).sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
+    }
+
+    async function syncDiskLogs() {
+      try {
+        const res = await window.fetch('/api/logs', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          diskLogsCache = data;
+          renderDashboard();
+        }
+      } catch {
+        // Online static hosting has no /api/logs endpoint — localStorage only.
       }
     }
 
@@ -517,11 +541,16 @@
       if (!window.confirm('저장된 모든 테스트 로그를 삭제할까요? (먼저 CSV/JSON 백업을 권장합니다)')) return;
       if (!window.confirm('정말로 초기화하시겠습니까? 삭제된 로그는 복구할 수 없습니다.')) return;
       window.localStorage.removeItem(STORAGE_KEY);
+      diskLogsCache = [];
+      window.fetch('/api/logs', { method: 'DELETE' }).catch(() => {});
       renderDashboard();
     });
 
     if (window.sessionStorage.getItem(AUTH_SESSION_KEY) === '1') {
       unlock();
+      syncDiskLogs();
+    } else {
+      syncDiskLogs();
     }
   </script>
 </body>

@@ -4,6 +4,9 @@ dist/
 .deploy-public/
 __pycache__/
 _site/
+.vscode/chrome-kiosk-profile/
+.vscode/chrome-admin-profile/
+ScentCuration/logs/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db

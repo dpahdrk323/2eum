@@ -206,7 +206,64 @@
   mobileQuery.addEventListener('change', () => {
     closeToc();
     updateUI();
+    updatePcNav();
   });
 
+  // PC Architectural Sticky Nav: reveal after Poster & highlight active section
+  const pcNav = document.getElementById('pcNav');
+  const coverSlide = document.getElementById('sec-cover');
+  const pcNavLinks = pcNav ? Array.from(pcNav.querySelectorAll('.pc-nav-link')) : [];
+  const navTargets = pcNavLinks
+    .map((link) => {
+      const id = link.dataset.section;
+      const el = id ? document.getElementById(id) : null;
+      return el ? { id, el, link } : null;
+    })
+    .filter(Boolean);
+
+  let rafPending = false;
+
+  function updatePcNav() {
+    if (!pcNav || !coverSlide) return;
+    if (isMobileMode()) {
+      pcNav.classList.remove('is-visible');
+      return;
+    }
+
+    const coverRect = coverSlide.getBoundingClientRect();
+    const shouldShow = coverRect.bottom <= 96;
+    pcNav.classList.toggle('is-visible', shouldShow);
+
+    let activeId = navTargets[0]?.id || '';
+    const probeY = window.innerHeight * 0.32;
+    for (const item of navTargets) {
+      if (item.el.getBoundingClientRect().top <= probeY) {
+        activeId = item.id;
+      }
+    }
+
+    // If scrolled to the very bottom, highlight credits
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+      activeId = navTargets[navTargets.length - 1]?.id || activeId;
+    }
+
+    navTargets.forEach((item) => {
+      item.link.classList.toggle('is-active', item.id === activeId);
+    });
+  }
+
+  function onScroll() {
+    if (rafPending) return;
+    rafPending = true;
+    window.requestAnimationFrame(() => {
+      rafPending = false;
+      updatePcNav();
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+
   updateUI();
+  updatePcNav();
 })();
