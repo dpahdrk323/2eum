@@ -20,14 +20,10 @@
         <a class="pc-nav-link" href="#sec-preface" data-section="sec-preface">서문</a>
         <a class="pc-nav-link" href="#sec-map" data-section="sec-map">전시 지도</a>
         <a class="pc-nav-link" href="#sec-artists" data-section="sec-artists">참여 작가</a>
-        <a class="pc-nav-link" href="#sec-programs" data-section="sec-programs">체험 안내</a>
+        <a class="pc-nav-link" href="#sec-programs" data-section="sec-programs">체험형 프로그램</a>
         <a class="pc-nav-link" href="#sec-partner" data-section="sec-partner">협력</a>
         <a class="pc-nav-link" href="#sec-credits" data-section="sec-credits">크레딧</a>
       </nav>
-      <a class="pc-nav-cta" href="./ScentCuration/">
-        <span>향기 테스트</span>
-        <span class="pc-nav-arrow" aria-hidden="true">→</span>
-      </a>
     </div>
   </header>
 
@@ -64,20 +60,23 @@
               <header class="preface-header">
                 <img class="preface-title-logo" src="./pamphlet/assets/title-logo.png" alt="동(冬)상이몽: 같은 겨울, 다른 시선" decoding="async" />
               </header>
-              <div class="preface-body">
-                <p>
-                  고개를 숙이고 걷는 게 익숙해진 요즘, 우리는 계절이 바뀌는 신호도 못 본 채 지나치곤 합니다. 그사이 찾아온 겨울은 누군가에게는 설레는 계절이며, 또 누군가에게는 아쉬운 계절입니다.
-                </p>
-                <p class="emph">
-                  《동(冬)상이몽: 같은 겨울, 다른 시선》은 같은 계절을 살아도 사람마다 겨울을 다르게 기억하고 다르게 느낀다는 생각에서 시작했습니다.
-                </p>
-                <p>
-                  강선아, 권한솔, 박태현, 박혜신, 네 작가에게도 자신만의 겨울을 갖고 있습니다. 이번 전시에서는 <em class="emph-inline">작가들이 자신의 눈으로 담아낸 겨울 풍경과 이야기를 향기, 소리, 촉감으로도 느껴 볼 수 있습니다.</em> 눈으로만 보던 전시에서 여러 감각으로 작품을 느끼는 새로운 전시를 만나 보세요.
-                </p>
-                <p>
-                  작가들의 겨울에서 시작한 전시는 마지막에 ‘나의 겨울’로 이어집니다. 오래 간직해 온 나만의 겨울 추억을 떠올려 보세요.<br />
-                  오늘, <em class="emph-inline">이곳에서 보내는 시간이 또 하나의 새로운 겨울로 남기 바랍니다.</em>
-                </p>
+              <div class="preface-scroll-wrap" id="prefaceScrollWrap">
+                <div class="preface-body" id="prefaceBody">
+                  <p>
+                    고개를 숙이고 걷는 게 익숙해진 요즘, 우리는 계절이 바뀌는 신호도 못 본 채 지나치곤 합니다. 그사이 찾아온 겨울은 누군가에게는 설레는 계절이며, 또 누군가에게는 아쉬운 계절입니다.
+                  </p>
+                  <p class="emph">
+                    《동(冬)상이몽: 같은 겨울, 다른 시선》은 같은 계절을 살아도 사람마다 겨울을 다르게 기억하고 다르게 느낀다는 생각에서 시작했습니다.
+                  </p>
+                  <p>
+                    강선아, 권한솔, 박태현, 박혜신, 네 작가에게도 자신만의 겨울을 갖고 있습니다. 이번 전시에서는 <em class="emph-inline">작가들이 자신의 눈으로 담아낸 겨울 풍경과 이야기를 향기, 소리, 촉감으로도 느껴 볼 수 있습니다.</em> 눈으로만 보던 전시에서 여러 감각으로 작품을 느끼는 새로운 전시를 만나 보세요.
+                  </p>
+                  <p>
+                    작가들의 겨울에서 시작한 전시는 마지막에 ‘나의 겨울’로 이어집니다. 오래 간직해 온 나만의 겨울 추억을 떠올려 보세요.<br />
+                    오늘, <em class="emph-inline">이곳에서 보내는 시간이 또 하나의 새로운 겨울로 남기 바랍니다.</em>
+                  </p>
+                </div>
+                <div class="preface-scroll-cue" id="prefaceScrollCue" aria-hidden="true">아래로 스크롤 ↓</div>
               </div>
             </div>
           </section>
@@ -92,76 +91,108 @@
               </header>
 
               <div class="map-visual">
-                <svg class="floor-svg" viewBox="0 0 320 260" role="img" aria-label="전시장 평면도: 잔향, 공명, 온기, 작가의 겨울, 나의 겨울은 무슨 향일까?">
-                  <rect x="24" y="70" width="154" height="176" fill="rgba(252,231,202,0.10)" />
-                  <rect x="178" y="16" width="118" height="72" fill="rgba(252,231,202,0.10)" />
-                  <rect x="234" y="88" width="62" height="76" fill="rgba(252,231,202,0.10)" />
+                <svg class="floor-svg" viewBox="0 0 296 350" role="img" aria-label="전시장 평면도: 잔향, 공명, 온기, 나의 겨울은 무슨 향일까?, 작가의 겨울">
+                  <!-- Floor tint (exact 1:1 proportions from pamphlet) -->
+                  <rect x="16" y="78" width="141" height="256" fill="rgba(252,231,202,0.13)" />
+                  <rect x="157" y="14" width="123" height="98" fill="rgba(252,231,202,0.13)" />
+                  <rect x="214" y="112" width="66" height="71" fill="rgba(252,231,202,0.13)" />
 
-                  <g fill="none" stroke="#fce7ca" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
-                    <path d="M24 70 L178 70" />
-                    <path d="M24 98 L24 246 L178 246 L178 106" />
-                    <path d="M24 128 L94 128" />
-                    <path d="M126 198 L178 198" />
-                    <path d="M178 88 L178 16 L296 16 L296 164 L234 164 L234 106" />
-                    <path d="M266 16 L266 64" />
-                    <path d="M178 88 L266 88" />
-                    <path d="M178 106 L234 106" />
+                  <!-- Exact architectural walls & openings -->
+                  <g fill="none" stroke="#fce7ca" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+                    <!-- Main room top wall -->
+                    <path d="M16 78 L157 78" />
+                    <!-- Main room left wall (top-left opening 78..113) & bottom wall (bottom-right opening 118..157) -->
+                    <path d="M16 113 L16 334 L118 334" />
+                    <!-- Main room right wall (corridor opening 91..112) -->
+                    <path d="M157 112 L157 334" />
+                    <!-- Main room internal partitions -->
+                    <path d="M16 149 L80 149" />
+                    <path d="M73 254 L157 254" />
+
+                    <!-- Upper-right room & right outer wall down to lower-right room -->
+                    <path d="M157 91 L157 14 L280 14 L280 183 L214 183 L214 112" />
+                    <!-- Upper-right inner vertical wall (opening 62..91) -->
+                    <path d="M246 14 L246 62" />
+                    <!-- Corridor top & bottom walls -->
+                    <path d="M157 91 L246 91" />
+                    <path d="M157 112 L246 112" />
                   </g>
 
-                  <g transform="translate(52, 208)">
-                    <rect width="102" height="28" rx="6" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1.2" />
-                    <text x="51" y="18.5" text-anchor="middle" fill="#fce7ca" font-size="11.5" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif">잔향(殘香)</text>
+                  <!-- 전시 1: 잔향(殘香) -->
+                  <g class="map-zone-hit" transform="translate(42, 276)" data-map-zone="scent" role="button" tabindex="0" aria-label="잔향(殘香) 구역 보기">
+                    <rect width="88" height="32" rx="7" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1.2" />
+                    <text x="44" y="20.5" text-anchor="middle" fill="#fce7ca" font-size="12" font-weight="300" font-family="'BusanDandiGothic', sans-serif">잔향(殘香)</text>
                   </g>
 
-                  <g transform="translate(34, 134)">
-                    <rect width="28" height="70" rx="6" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1.2" />
-                    <text x="14" y="35" text-anchor="middle" fill="#fce7ca" font-size="11" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif" transform="rotate(-90 14 35)" dy="4">공명(共鳴)</text>
+                  <!-- 전시 2: 공명(共鳴) -->
+                  <g class="map-zone-hit" transform="translate(24, 160)" data-map-zone="sound" role="button" tabindex="0" aria-label="공명(共鳴) 구역 보기">
+                    <rect width="32" height="86" rx="7" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1.2" />
+                    <text x="16" y="43" text-anchor="middle" fill="#fce7ca" font-size="11.5" font-weight="300" font-family="'BusanDandiGothic', sans-serif" transform="rotate(-90 16 43)" dy="4">공명(共鳴)</text>
                   </g>
 
-                  <g transform="translate(124, 102)">
-                    <rect width="28" height="70" rx="6" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1.2" />
-                    <text x="14" y="35" text-anchor="middle" fill="#fce7ca" font-size="11" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif" transform="rotate(90 14 35)" dy="4">온기(溫氣)</text>
+                  <!-- 전시 3: 온기(溫氣) -->
+                  <g class="map-zone-hit" transform="translate(112, 113)" data-map-zone="warmth" role="button" tabindex="0" aria-label="온기(溫氣) 구역 보기">
+                    <rect width="32" height="86" rx="7" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1.2" />
+                    <text x="16" y="43" text-anchor="middle" fill="#fce7ca" font-size="11.5" font-weight="300" font-family="'BusanDandiGothic', sans-serif" transform="rotate(90 16 43)" dy="4">온기(溫氣)</text>
                   </g>
 
-                  <g transform="translate(192, 38)">
-                    <rect width="62" height="24" rx="3" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1" />
-                    <text x="31" y="15.5" text-anchor="middle" fill="#fce7ca" font-size="9" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif">작가의 겨울</text>
+                  <!-- 전시 4-1: 나의 겨울은 무슨 향일까? (우상단 방) -->
+                  <g class="map-zone-hit" transform="translate(172, 34)" data-map-zone="myscent" role="button" tabindex="0" aria-label="나의 겨울은 무슨 향일까? 구역 보기">
+                    <rect width="60" height="30" rx="5" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1" />
+                    <text x="30" y="13.5" text-anchor="middle" fill="#fce7ca" font-size="8.2" font-weight="300" font-family="'BusanDandiGothic', sans-serif">나의 겨울은</text>
+                    <text x="30" y="24" text-anchor="middle" fill="#fce7ca" font-size="8.2" font-weight="300" font-family="'BusanDandiGothic', sans-serif">무슨 향일까?</text>
                   </g>
 
-                  <g transform="translate(240, 114)">
-                    <rect width="50" height="32" rx="3" fill="rgba(124,58,79,0.75)" stroke="#fce7ca" stroke-width="1" />
-                    <text x="25" y="14" text-anchor="middle" fill="#fce7ca" font-size="8" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif">나의 겨울은</text>
-                    <text x="25" y="25" text-anchor="middle" fill="#fce7ca" font-size="8" font-weight="400" font-family="'Pretendard Variable', 'Pretendard', sans-serif">무슨 향일까?</text>
+                  <!-- 전시 4-2: 작가의 겨울 (우하단 방) -->
+                  <g class="map-zone-hit" transform="translate(220, 134)" data-map-zone="artistwinter" role="button" tabindex="0" aria-label="작가의 겨울 구역 보기">
+                    <rect width="54" height="22" rx="4" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1" />
+                    <text x="27" y="14.5" text-anchor="middle" fill="#fce7ca" font-size="8.6" font-weight="300" font-family="'BusanDandiGothic', sans-serif">작가의 겨울</text>
                   </g>
                 </svg>
+              </div>
+
+              <!-- Mobile Interactive Inline Description Panel (Big map by default, expands below on tap) -->
+              <div class="map-inline-detail" id="mapInlineDetail" aria-live="polite">
+                <div class="map-inline-idle" id="mapInlineIdle">
+                  <p class="map-inline-prompt">지도의 구역을 눌러 상세 안내를 확인해 보세요</p>
+                </div>
+                <div class="map-inline-active" id="mapInlineActive">
+                  <div class="map-inline-top">
+                    <span class="map-inline-index" id="mapDetailIndex"></span>
+                    <button class="map-inline-reset" id="mapDetailReset" type="button" aria-label="지도 크게 보기">닫기 ✕</button>
+                  </div>
+                  <p class="map-inline-title" id="mapDetailTitle"></p>
+                  <p class="map-inline-artists" id="mapDetailArtists"></p>
+                  <p class="map-inline-desc" id="mapDetailDesc"></p>
+                </div>
               </div>
 
               <ol class="zone-list">
                 <li>
                   <span class="zone-index" aria-hidden="true">01</span>
                   <div class="zone-info">
-                    <p class="zone-name">전시 1. 잔향 (殘香) : 겨울의 향기</p>
+                    <p class="zone-name">잔향 (殘香) : 겨울의 향기</p>
                     <p class="zone-artists">강선아 | 박혜신</p>
                   </div>
                 </li>
                 <li>
                   <span class="zone-index" aria-hidden="true">02</span>
                   <div class="zone-info">
-                    <p class="zone-name">전시 2. 공명 (共鳴) : 겨울의 소리</p>
+                    <p class="zone-name">공명 (共鳴) : 겨울의 소리</p>
                     <p class="zone-artists">강선아 | 박혜신 | 권한솔</p>
                   </div>
                 </li>
                 <li>
                   <span class="zone-index" aria-hidden="true">03</span>
                   <div class="zone-info">
-                    <p class="zone-name">전시 3. 온기 (溫氣) : 겨울의 손길</p>
+                    <p class="zone-name">온기 (溫氣) : 겨울의 손길</p>
                     <p class="zone-artists">강선아 | 권한솔 | 박태현 | 박혜신</p>
                   </div>
                 </li>
                 <li>
                   <span class="zone-index" aria-hidden="true">04</span>
                   <div class="zone-info">
-                    <p class="zone-name">전시 4. 나만의 겨울</p>
+                    <p class="zone-name">나만의 겨울</p>
                     <p class="zone-artists">작가의 겨울 | 나의 겨울은 무슨 향일까?</p>
                   </div>
                 </li>
@@ -252,90 +283,110 @@
           </section>
 
           <!-- ============================================================
-               SLIDE 08: 체험 안내 ① (Artboard 3 상단)
+               SLIDE 08: 체험형 프로그램 (4개 프로그램 탭 구성)
           ============================================================ -->
-          <section class="slide slide--cream slide--program" id="sec-programs" data-title="체험 안내 ①" aria-label="08 체험 안내 1">
+          <section class="slide slide--cream slide--program" id="sec-programs" data-title="체험형 프로그램" aria-label="08 체험형 프로그램">
             <div class="slide-frame slide-frame--burgundy slide-frame--programs">
-              <article class="program-block">
-                <div class="program-head">
-                  <h2 class="program-title">나의 겨울은 어떤 향일까?</h2>
-                  <span class="program-badge">아로마무드 체험</span>
-                </div>
-                <p class="program-lead">겨울 향기 찾기 검사로 내가 생각하는 겨울의 향을 알아 보세요.</p>
-                <p class="program-text">
-                  시향에는 ‘잔향(殘香)’ 전시에서 활용된 향 세 가지와 아로마무드의 새로운 향 ‘언모티브’를 체험할 수 있습니다. 겨울 향기 찾기 검사를 통해 나만의 겨울 향을 찾아 보세요!
-                </p>
-                <ol class="program-steps">
-                  <li>1. 웹사이트로 접속해 테스트하기</li>
-                  <li>2. 결과에 맞는 시향 카드 찾기</li>
-                  <li>3. 유형에 맞는 향기 설명을 읽어보고 시향 카드에 뿌려보기</li>
-                </ol>
-                <a class="editorial-link editorial-link--pill" href="./ScentCuration/">
-                  <span>겨울 향기 찾기 테스트 바로가기</span>
-                  <span class="link-arrow" aria-hidden="true">→</span>
-                </a>
-              </article>
+              <header class="programs-head">
+                <h2 class="serif-title serif-title--burgundy">체험형 프로그램</h2>
+              </header>
 
-              <article class="program-block program-block--right">
-                <div class="program-head program-head--rev">
-                  <span class="program-badge">60명 선착순 증정</span>
-                  <h2 class="program-title">겨울 보물 찾기</h2>
-                </div>
-                <p class="program-text">
-                  보물찾기 뽑기통의 종이를 한 장 뽑아 보세요.<br />
-                  종이에 있는 스티커와 <em class="text-emph">똑같은 스티커를 찾아 사진으로 찍고, 스태프에게 보여 주면 전시에 참여한 작가님들의 엽서를 드립니다!</em>
-                </p>
-              </article>
-            </div>
-          </section>
+              <div class="program-tabs" role="tablist" aria-label="체험형 프로그램 선택">
+                <button class="program-tab is-active" type="button" role="tab" id="tab-prog-1" aria-selected="true" aria-controls="panel-prog-1" data-program-tab="0">
+                  <span class="program-tab-num">01</span>
+                  <span class="program-tab-label">나의 겨울은 어떤 향일까?</span>
+                </button>
+                <button class="program-tab" type="button" role="tab" id="tab-prog-2" aria-selected="false" aria-controls="panel-prog-2" data-program-tab="1">
+                  <span class="program-tab-num">02</span>
+                  <span class="program-tab-label">겨울 보물 찾기</span>
+                </button>
+                <button class="program-tab" type="button" role="tab" id="tab-prog-3" aria-selected="false" aria-controls="panel-prog-3" data-program-tab="2">
+                  <span class="program-tab-num">03</span>
+                  <span class="program-tab-label">크리스마스 소원 트리</span>
+                </button>
+                <button class="program-tab" type="button" role="tab" id="tab-prog-4" aria-selected="false" aria-controls="panel-prog-4" data-program-tab="3">
+                  <span class="program-tab-num">04</span>
+                  <span class="program-tab-label">미디어 아트</span>
+                </button>
+              </div>
 
-          <!-- ============================================================
-               SLIDE 09: 체험 안내 ② (Artboard 3 하단)
-          ============================================================ -->
-          <section class="slide slide--cream slide--program" data-title="체험 안내 ②" aria-label="09 체험 안내 2">
-            <div class="slide-frame slide-frame--burgundy slide-frame--programs">
-              <article class="program-block">
-                <div class="program-head">
-                  <h2 class="program-title">크리스마스 소원 트리</h2>
-                  <span class="program-badge">A2OB X 이음</span>
-                </div>
-                <p class="program-text">
-                  2027년, 꼭 이루고 싶은 소원이 있나요? 소원 종이에 <em class="text-emph">소원을 적고, 박태현 작가처럼 테이프로 종이를 꾸며 트리에 걸어보세요!</em><br />
-                  나의 소중한 소원이 이뤄질 수 있습니다.
-                </p>
-                <p class="program-note">* 마스킹테이프는 제품기획팀 A2OB 제작품으로 굿즈 팝업스토어에서 구매 가능합니다</p>
-              </article>
+              <div class="program-panels">
+                <article class="program-panel is-active" role="tabpanel" id="panel-prog-1" aria-labelledby="tab-prog-1" data-program-panel="0">
+                  <div class="program-head">
+                    <h3 class="program-title">나의 겨울은 어떤 향일까?</h3>
+                    <span class="program-badge">아로마무드 체험</span>
+                  </div>
+                  <p class="program-lead">겨울 향기 찾기 검사로 내가 생각하는 겨울의 향을 알아 보세요.</p>
+                  <p class="program-text">
+                    시향에는 ‘잔향(殘香)’ 전시에서 활용된 향 세 가지와 아로마무드의 새로운 향 ‘언모티브’를 체험할 수 있습니다. 겨울 향기 찾기 검사를 통해 나만의 겨울 향을 찾아 보세요!
+                  </p>
+                  <ol class="program-steps">
+                    <li>1. 웹사이트로 접속해 테스트하기</li>
+                    <li>2. 결과에 맞는 시향 카드 찾기</li>
+                    <li>3. 유형에 맞는 향기 설명을 읽어보고 시향 카드에 뿌려보기</li>
+                  </ol>
+                </article>
 
-              <article class="program-block program-block--right">
-                <div class="program-head program-head--rev">
-                  <span class="program-badge">아이트래킹</span>
-                  <h2 class="program-title">미디어 아트</h2>
-                </div>
-                <p class="program-text">
-                  권한솔 작가의 &lt;크리스마스 요정&gt; 작품이 움직입니다.<br />
-                  카메라를 정면으로 바라보면 내 눈의 깜빡임을 인식해서 눈을 감을 때마다 작품 속 고양이들도 함께 눈을 감아요. 온몸으로 작품을 느껴보세요!
-                </p>
-              </article>
+                <article class="program-panel" role="tabpanel" id="panel-prog-2" aria-labelledby="tab-prog-2" data-program-panel="1" hidden>
+                  <div class="program-head">
+                    <h3 class="program-title">겨울 보물 찾기</h3>
+                    <span class="program-badge">60명 선착순 증정</span>
+                  </div>
+                  <p class="program-text">
+                    보물찾기 뽑기통의 종이를 한 장 뽑아 보세요.<br />
+                    종이에 있는 스티커와 <em class="text-emph">똑같은 스티커를 찾아 사진으로 찍고, 스태프에게 보여 주면 전시에 참여한 작가님들의 엽서를 드립니다!</em>
+                  </p>
+                </article>
+
+                <article class="program-panel" role="tabpanel" id="panel-prog-3" aria-labelledby="tab-prog-3" data-program-panel="2" hidden>
+                  <div class="program-head">
+                    <h3 class="program-title">크리스마스 소원 트리</h3>
+                    <span class="program-badge">A2OB X 이음</span>
+                  </div>
+                  <p class="program-text">
+                    2027년, 꼭 이루고 싶은 소원이 있나요? 소원 종이에 <em class="text-emph">소원을 적고, 박태현 작가처럼 테이프로 종이를 꾸며 트리에 걸어보세요!</em><br />
+                    나의 소중한 소원이 이뤄질 수 있습니다.
+                  </p>
+                  <p class="program-note">* 마스킹테이프는 제품기획팀 A2OB 제작품으로 굿즈 팝업스토어에서 구매 가능합니다</p>
+                </article>
+
+                <article class="program-panel" role="tabpanel" id="panel-prog-4" aria-labelledby="tab-prog-4" data-program-panel="3" hidden>
+                  <div class="program-head">
+                    <h3 class="program-title">미디어 아트</h3>
+                    <span class="program-badge">아이트래킹</span>
+                  </div>
+                  <p class="program-text">
+                    권한솔 작가의 &lt;크리스마스 요정&gt; 작품이 움직입니다.<br />
+                    카메라를 정면으로 바라보면 내 눈의 깜빡임을 인식해서 눈을 감을 때마다 작품 속 고양이들도 함께 눈을 감아요. 온몸으로 작품을 느껴보세요!
+                  </p>
+                </article>
+              </div>
             </div>
           </section>
 
           <!-- ============================================================
                SLIDE 10: 협력사 소개 (Artboard 2 상단)
           ============================================================ -->
-          <section class="slide slide--cream slide--partner" id="sec-partner" data-title="협력 | 아로마무드" aria-label="10 협력 주 아로마무드">
+          <section class="slide slide--cream slide--partner" id="sec-partner" data-title="협력사 | 아로마무드" aria-label="09 협력사 아로마무드">
             <div class="slide-frame slide-frame--burgundy slide-frame--partner">
               <header class="partner-head">
-                <h2 class="serif-title serif-title--burgundy">협력 | (주) 아로마무드</h2>
-                <a class="qr-card" href="https://q.me-qr.com/2f5d9bgc" target="_blank" rel="noopener noreferrer" aria-label="아로마무드 공식 홈페이지 열기">
-                  <img src="./pamphlet/assets/qr-aromamood.png" alt="아로마무드 공식 홈페이지 QR" loading="lazy" decoding="async" />
-                  <span>공식 홈페이지</span>
-                </a>
+                <div class="partner-brand">
+                  <p class="partner-kicker">협력</p>
+                  <h2 class="sr-only">협력 | (주) 아로마무드</h2>
+                  <img class="partner-logo" src="./pamphlet/assets/logo-aromamood-wordmark.svg" alt="(주) 아로마무드" decoding="async" />
+                </div>
               </header>
 
-              <div class="partner-copy">
-                <p>향으로 공간의 이야기를 전하고, 브랜드의 가치를 완성합니다. 아로마무드랩은 향 기획과 조향부터 제품 개발·제조까지 함께하는 향 전문 기업입니다.</p>
-                <p>공간의 특성과 브랜드의 개성을 담은 맞춤형 향을 개발하고, 향수·디퓨저·생활용품 등 다양한 제품으로 선보입니다. 또한 지역의 이야기와 예술 작품을 향으로 풀어내며, 전시·체험·팝업을 통해 일상에서 향을 만나는 기회를 넓혀 가고 있습니다.</p>
-                <p>이번 전시에서는 작품의 이미지와 감정을 담은 공간 향으로 겨울의 풍경을 더욱 깊이 경험할 수 있도록 함께합니다.</p>
+              <div class="partner-intro-row">
+                <div class="partner-copy">
+                  <p>향으로 공간의 이야기를 전하고, 브랜드의 가치를 완성합니다. 아로마무드랩은 향 기획과 조향부터 제품 개발·제조까지 함께하는 향 전문 기업입니다.</p>
+                  <p>공간의 특성과 브랜드의 개성을 담은 맞춤형 향을 개발하고, 향수·디퓨저·생활용품 등 다양한 제품으로 선보입니다. 또한 지역의 이야기와 예술 작품을 향으로 풀어내며, 전시·체험·팝업을 통해 일상에서 향을 만나는 기회를 넓혀 가고 있습니다.</p>
+                  <p>이번 전시에서는 작품의 이미지와 감정을 담은 공간 향으로 겨울의 풍경을 더욱 깊이 경험할 수 있도록 함께합니다.</p>
+                </div>
+                <a class="partner-link" href="https://q.me-qr.com/2f5d9bgc" target="_blank" rel="noopener noreferrer" aria-label="아로마무드 공식 홈페이지 열기">
+                  <span>공식 홈페이지</span>
+                  <span class="partner-link-arrow" aria-hidden="true">↗</span>
+                </a>
               </div>
 
               <div class="solution-native">
@@ -402,52 +453,28 @@
           <!-- ============================================================
                SLIDE 11: 겨울의 향을 담은 아로마무드 (Artboard 2 하단)
           ============================================================ -->
-          <section class="slide slide--cream slide--scents" data-title="겨울의 향" aria-label="11 겨울의 향을 담은 아로마무드">
+          <section class="slide slide--cream slide--scents" data-title="협력사 | 아로마무드" aria-label="10 협력사 아로마무드">
             <div class="slide-frame slide-frame--burgundy slide-frame--scents">
               <header class="scent-head">
                 <h2 class="serif-title serif-title--burgundy">겨울의 향을 담은 아로마무드</h2>
               </header>
 
-              <p class="scent-intro">
-                이번 전시에서 아로마무드는 ‘잔향(殘香)’ 공간 향을 맡았습니다.<br />
-                작품마다 떠오르는 이미지를 향으로 표현하여 전해 주셨습니다.
-              </p>
+              <div class="scent-body">
+                <p class="scent-intro">
+                  이번 전시에서 아로마무드는 ‘잔향(殘香)’ 공간 향을 맡았습니다.<br />
+                  작품마다 떠오르는 이미지를 향으로 표현하여 전해 주셨습니다.
+                </p>
 
-              <ul class="scent-list">
-                <li>
-                  <span class="scent-num">01</span>
-                  <div class="scent-row-top">
-                    <span class="scent-work">〈눈 오는 풍경〉</span>
-                    <span class="scent-artist">박혜신 작가</span>
-                  </div>
-                  <p class="scent-note">따뜻한 앰버 우디</p>
-                </li>
-                <li>
-                  <span class="scent-num">02</span>
-                  <div class="scent-row-top">
-                    <span class="scent-work">〈나무 그림자〉</span>
-                    <span class="scent-artist">박혜신 작가</span>
-                  </div>
-                  <p class="scent-note">서늘하고 곧게 뻗은 드라이 우디</p>
-                </li>
-                <li>
-                  <span class="scent-num">03</span>
-                  <div class="scent-row-top">
-                    <span class="scent-work">〈둥지(겨울)〉</span>
-                    <span class="scent-artist">강선아 작가</span>
-                  </div>
-                  <p class="scent-note">보송하고 포근한 우디 파우더리</p>
-                </li>
-              </ul>
+                <p class="scent-intro">
+                  박혜신 작가의 〈눈 오는 풍경〉은 따뜻한 앰버 우디로,<br />
+                  〈나무 그림자〉는 서늘하고 곧게 뻗은 드라이 우디로 담았습니다.<br />
+                  강선아 작가의 〈둥지(겨울)〉는 보송하고 포근한 우디 파우더리로,
+                </p>
 
-              <p class="scent-closing">
-                입구에서 받은 시향지에서 겨울의 포근함과 맑은 공기를 직접 맡아 보세요.
-              </p>
-
-              <a class="editorial-link editorial-link--pill" href="./ScentCuration/">
-                <span>나만의 겨울 향기 찾아보기</span>
-                <span class="link-arrow" aria-hidden="true">→</span>
-              </a>
+                <p class="scent-closing">
+                  입구에서 받은 시향지에서 겨울의 포근함과 맑은 공기를 직접 맡아 보세요.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -458,12 +485,11 @@
             <div class="slide-frame slide-frame--cream slide-frame--credits">
               <p class="credit-intro">
                 본 전시는 [소셜 WE 아트브릿지+ 전시기획매개자 양성과정]의 일환으로,<br />
-                발달장애 예술가 에이전시 ‘디스에이블드’,<br />
-                ESG 플랫폼 ‘언더스탠드에비뉴’와 함께합니다.
+                발달장애 예술가 에이전시 ‘디스에이블드’, ESG 플랫폼 ‘언더스탠드에비뉴’와 함께합니다.
               </p>
 
               <div class="credit-sections">
-                <div class="credit-group">
+                <div class="credit-group credit-group--hosts">
                   <p class="credit-label">주최</p>
                   <div class="host-logos">
                     <span class="logo-plate"><img src="./pamphlet/assets/logo-moel.png" alt="고용노동부" loading="lazy" /></span>
@@ -471,6 +497,12 @@
                     <span class="logo-plate"><img src="./pamphlet/assets/logo-social-innovation.png" alt="소셜혁신연구소" loading="lazy" /></span>
                     <span class="logo-plate"><img src="./pamphlet/assets/logo-thisabled.png" alt="THISABLED" loading="lazy" /></span>
                   </div>
+                </div>
+
+                <div class="credit-group">
+                  <p class="credit-label">전시 기획</p>
+                  <p class="credit-team-name">이음</p>
+                  <p class="credit-value">고민서 · 김하연 · 서아린 · 최원석 · 황정연</p>
                 </div>
 
                 <div class="credit-group">
@@ -492,11 +524,6 @@
                   </div>
                 </div>
               </div>
-
-              <footer class="credit-team">
-                <p class="team-title">전시 기획 ‘이음’</p>
-                <p class="team-members">고민서 김하연 서아린<br />최원석 황정연</p>
-              </footer>
             </div>
           </section>
 
