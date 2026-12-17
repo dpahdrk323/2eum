@@ -38,9 +38,10 @@ jobs:
           VITE_BASE_PATH=./ VITE_PUBLIC_DIR=.deploy-public npm run build
       - name: Assemble Pages site
         run: |
-          mkdir -p _site/pamphlet _site/ChristmasFairy _site/ScentCuration/src/data _site/ScentCuration/src/assets _site/ScentCuration/public/perfumes _site/ScentCuration/log _site/ScentCuration/admin/vendor
+          mkdir -p _site/pamphlet _site/ChristmasFairy _site/ScentCuration/src/data _site/ScentCuration/src/assets _site/ScentCuration/public/perfumes _site/ScentCuration/log _site/ScentCuration/admin/vendor _site/test
           cp index.html _site/index.html
           cp -R pamphlet/. _site/pamphlet/
+          cp -R test/. _site/test/
           cp -R ChristmasFairy/dist/. _site/ChristmasFairy/
           cp ScentCuration/index.html _site/ScentCuration/index.html
           cp ScentCuration/log/index.html _site/ScentCuration/log/index.html

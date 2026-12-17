@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-BIT CONVERTER</title>
+<style>
+:root{
+  --bg:#0b0820; --bg2:#140f33; --panel:#1b1546; --edge:#2e2670; --ink:#e9e6ff; --dim:#8c86c4;
+  --pink:#ff2e88; --cyan:#22f0ff; --lime:#a6ff3b; --yellow:#ffd23f; --orange:#ff8a3d;
+  --lcd:#0f2a1c; --lcdink:#9cff6e;
+  --px: "Press Start 2P", "Galmuri11", ui-monospace, monospace;
+  --kr: "Galmuri11", "Galmuri9", "Press Start 2P", ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--kr);font-size:14px;line-height:1.6}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -10%, #2a1a6e55, transparent 70%),
+    repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 3px),
+    linear-gradient(var(--bg), var(--bg2));
+  image-rendering:pixelated;
+}
+/* starfield */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+   radial-gradient(2px 2px at 12% 18%, #fff8 50%, transparent 51%),
+   radial-gradient(2px 2px at 78% 12%, #22f0ff99 50%, transparent 51%),
+   radial-gradient(2px 2px at 45% 72%, #ff2e8899 50%, transparent 51%),
+   radial-gradient(2px 2px at 88% 64%, #fff6 50%, transparent 51%),
+   radial-gradient(2px 2px at 22% 84%, #a6ff3b88 50%, transparent 51%),
+   radial-gradient(2px 2px at 63% 34%, #fff5 50%, transparent 51%);
+  animation:twinkle 3s steps(3) infinite}
+@keyframes twinkle{50%{opacity:.5}}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:28px 18px 60px}
+
+/* ---------- header ---------- */
+header{text-align:center;margin-bottom:22px}
+.logo{font-family:var(--px);font-size:clamp(22px,4.6vw,40px);letter-spacing:2px;margin:0;
+  color:var(--yellow);
+  text-shadow:4px 4px 0 var(--pink), 8px 8px 0 #000, 0 0 24px #ffd23f55}
+.logo span{color:var(--cyan);text-shadow:4px 4px 0 #3b2cff, 8px 8px 0 #000, 0 0 24px #22f0ff66}
+.tag{font-family:var(--kr);color:var(--dim);margin-top:14px;font-size:13px}
+.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- pixel panel ---------- */
+.panel{
+  background:var(--panel);position:relative;padding:20px 20px 22px;margin:0 0 20px;
+  box-shadow:
+    0 -4px 0 0 var(--edge), 0 4px 0 0 var(--edge), -4px 0 0 0 var(--edge), 4px 0 0 0 var(--edge),
+    0 8px 0 0 #000, 4px 8px 0 0 #000, 8px 4px 0 0 #000, 8px 0 0 0 #000;
+}
+.panel h2{font-family:var(--px);font-size:12px;margin:0 0 16px;color:var(--cyan);display:flex;gap:10px;align-items:center}
+.panel h2 .no{background:var(--pink);color:#fff;padding:4px 6px;box-shadow:2px 2px 0 #000}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+
+/* ---------- buttons ---------- */
+.btn{font-family:var(--px);font-size:11px;color:var(--ink);background:var(--bg2);border:0;cursor:pointer;
+  padding:12px 14px;position:relative;
+  box-shadow:inset -4px -4px 0 #0006, inset 4px 4px 0 #ffffff14, 0 0 0 3px #000;
+  transition:transform .05s}
+.btn:hover{color:var(--yellow)}
+.btn:active{transform:translate(2px,2px)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:10px}
+.seg .btn.on{background:var(--pink);color:#fff;box-shadow:inset -4px -4px 0 #0005, inset 4px 4px 0 #ffffff33, 0 0 0 3px #000, 0 0 18px #ff2e8866}
+.seg.cyan .btn.on{background:#1aa9c4;box-shadow:inset -4px -4px 0 #0005, inset 4px 4px 0 #ffffff33, 0 0 0 3px #000, 0 0 18px #22f0ff66}
+.seg.lime .btn.on{background:#5fae12;box-shadow:inset -4px -4px 0 #0005, inset 4px 4px 0 #ffffff33, 0 0 0 3px #000, 0 0 18px #a6ff3b55}
+.seg.small .btn{font-size:9px;padding:9px 10px}
+
+/* ---------- inputs ---------- */
+.field{margin-top:14px}
+input[type=text]{width:100%;font-family:var(--kr);font-size:14px;color:var(--lcdink);background:#07051a;border:0;
+  padding:14px;outline:none;box-shadow:inset 4px 4px 0 #000, 0 0 0 3px var(--edge)}
+input[type=text]:focus{box-shadow:inset 4px 4px 0 #000, 0 0 0 3px var(--cyan), 0 0 16px #22f0ff55}
+.drop{margin-top:14px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--dim);
+  background:repeating-linear-gradient(45deg,#ffffff06 0 8px,transparent 8px 16px);
+  outline:3px dashed var(--edge);outline-offset:-3px;transition:outline-color .1s}
+.drop.hover{outline-color:var(--lime);color:var(--lime)}
+.drop .big{font-family:var(--px);font-size:12px;color:var(--ink);display:block;margin:10px 0 6px}
+.drop .file{color:var(--yellow);word-break:break-all}
+.sprite{display:inline-block;width:40px;height:40px;image-rendering:pixelated}
+.hidden{display:none!important}
+
+/* ---------- sliders ---------- */
+.ctrl{margin:16px 0 0}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:8px}
+.ctrl label b{font-family:var(--px);font-size:10px;color:var(--yellow);font-weight:normal}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;background:#07051a;outline:none;
+  box-shadow:inset 3px 3px 0 #000, 0 0 0 3px var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:24px;background:var(--cyan);cursor:pointer;
+  box-shadow:inset -3px -3px 0 #0007, inset 3px 3px 0 #fff6, 0 0 0 3px #000}
+input[type=range]::-moz-range-thumb{width:18px;height:24px;background:var(--cyan);border:0;border-radius:0;cursor:pointer;box-shadow:0 0 0 3px #000}
+.sub{font-size:11px;color:var(--dim);margin-top:6px}
+.check{display:flex;align-items:center;gap:10px;margin-top:16px;cursor:pointer;font-size:12px;color:var(--ink);user-select:none}
+.check input{display:none}
+.check .box{width:18px;height:18px;background:#07051a;box-shadow:0 0 0 3px var(--edge);position:relative}
+.check input:checked + .box{background:var(--lime);box-shadow:0 0 0 3px #000, 0 0 10px #a6ff3b88}
+.group-title{font-family:var(--px);font-size:9px;color:var(--pink);margin:20px 0 4px;letter-spacing:1px}
+.dimmed{opacity:.35;pointer-events:none;filter:grayscale(.6)}
+select{font-family:var(--kr);font-size:13px;background:#07051a;color:var(--ink);border:0;padding:8px 10px;box-shadow:0 0 0 3px var(--edge)}
+
+/* ---------- start ---------- */
+.startbar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 24px}
+.start{font-size:16px;padding:18px 34px;background:var(--pink);color:#fff;
+  box-shadow:inset -6px -6px 0 #0005, inset 6px 6px 0 #ffffff40, 0 0 0 4px #000, 0 0 30px #ff2e8888}
+.start:hover{color:var(--yellow)}
+.remix{font-size:11px}
+
+/* ---------- LCD status ---------- */
+.lcd{background:var(--lcd);color:var(--lcdink);padding:16px 18px;font-family:var(--kr);
+  box-shadow:inset 0 0 0 4px #061a10, inset 0 0 40px #000a, 0 0 0 4px #000;position:relative;overflow:hidden}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 4px)}
+.lcd .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.lcd .pct{font-family:var(--px);font-size:14px}
+.bar{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;margin:12px 0 10px}
+.bar i{height:16px;background:#1d4a30}
+.bar i.on{background:var(--lcdink);box-shadow:0 0 8px #9cff6e88}
+.spinner{display:inline-grid;grid-template-columns:repeat(3,6px);gap:2px;margin-right:8px;vertical-align:middle}
+.spinner i{width:6px;height:6px;background:#1d4a30}
+.spinner i.on{background:var(--lcdink)}
+.err{color:#ff6b8b}
+
+/* ---------- player ---------- */
+.np{font-family:var(--kr);color:var(--yellow);margin:0 0 12px;word-break:break-all}
+canvas#viz{width:100%;height:140px;display:block;background:#07051a;box-shadow:inset 4px 4px 0 #000, 0 0 0 3px var(--edge)}
+.transport{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.play{width:56px;height:48px;font-size:14px}
+.ab{display:flex;box-shadow:0 0 0 3px #000}
+.ab .btn{box-shadow:none;font-size:10px;padding:14px 14px}
+.ab .btn.on.a{background:#3b2cff;color:#fff}
+.ab .btn.on.b{background:var(--pink);color:#fff}
+.time{font-family:var(--px);font-size:10px;color:var(--dim);margin-left:auto}
+.seek{margin-top:16px}
+.dl{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.dl a{text-decoration:none}
+.dl .btn.wav{background:#1aa9c4;color:#fff}
+.dl .btn.mp3{background:#5fae12;color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:11px;background:#07051a;padding:4px 8px;box-shadow:0 0 0 2px var(--edge);color:var(--dim)}
+.chip b{color:var(--cyan);font-weight:normal}
+footer{text-align:center;color:var(--dim);font-size:11px;margin-top:30px}
+kbd{font-family:var(--px);font-size:9px;background:#07051a;padding:2px 5px;box-shadow:0 0 0 2px var(--edge)}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+
+<header>
+  <h1 class="logo">8-BIT <span>CONVERTER</span></h1>
+  <div class="tag">유튜브 링크나 오디오 파일을 패미컴 / 게임보이 사운드로 <span class="blink">▮</span></div>
+</header>
+
+<!-- 01 INPUT -->
+<section class="panel" id="inputPanel">
+  <h2><span class="no">01</span> INSERT CARTRIDGE</h2>
+  <div class="seg" id="srcTabs">
+    <button class="btn on" data-src="yt">▶ YOUTUBE</button>
+    <button class="btn" data-src="file">♪ AUDIO FILE</button>
+  </div>
+  <div id="ytBox" class="field">
+    <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
+    <div class="sub">yt-dlp로 오디오만 추출합니다. 변환이 끝나면 다운로드한 원본은 자동 삭제돼요.</div>
+  </div>
+  <div id="fileBox" class="hidden">
+    <div class="drop" id="drop">
+      <svg class="sprite" viewBox="0 0 10 10" shape-rendering="crispEdges">
+        <rect x="2" y="1" width="6" height="8" fill="#22f0ff"/><rect x="3" y="2" width="4" height="3" fill="#0b0820"/>
+        <rect x="3" y="6" width="1" height="2" fill="#0b0820"/><rect x="6" y="6" width="1" height="2" fill="#0b0820"/>
+        <rect x="1" y="1" width="1" height="1" fill="#ff2e88"/><rect x="8" y="8" width="1" height="1" fill="#ff2e88"/>
+      </svg>
+      <span class="big">DROP AUDIO HERE</span>
+      <span>또는 클릭해서 선택 (MP3, WAV, M4A, FLAC, OGG…)</span>
+      <div class="file" id="fileName"></div>
+    </div>
+    <input type="file" id="fileInput" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.flac,.ogg,.opus,.aac,.aiff" class="hidden">
+  </div>
+</section>
+
+<div class="grid2">
+  <!-- 02 MODE -->
+  <section class="panel">
+    <h2><span class="no">02</span> SELECT MODE</h2>
+    <div class="seg" id="modeSeg" style="flex-direction:column">
+      <button class="btn on" data-mode="chiptune">◆ 칩튠 신스 스타일<br><small style="font-family:var(--kr);font-size:11px;opacity:.8">멜로디·베이스·드럼을 사각파/삼각파/노이즈로 재합성</small></button>
+      <button class="btn" data-mode="bitcrush">◆ 레트로 비트크러시 스타일<br><small style="font-family:var(--kr);font-size:11px;opacity:.8">원곡 질감 유지 + 샘플레이트·비트 깊이 축소</small></button>
+      <button class="btn" data-mode="hybrid">◆ 하이브리드<br><small style="font-family:var(--kr);font-size:11px;opacity:.8">두 방식을 비율대로 섞기</small></button>
+    </div>
+    <div class="group-title">CONSOLE</div>
+    <div class="seg cyan small" id="consoleSeg">
+      <button class="btn on" data-v="nes">FAMICOM / NES</button>
+      <button class="btn" data-v="gameboy">GAME BOY</button>
+    </div>
+    <div class="ctrl" id="mixCtrl">
+      <label>칩튠 사운드 비율 <b id="mixVal">50%</b></label>
+      <input type="range" id="mix" min="0" max="100" step="5" value="50">
+      <div class="sub">0% = 비트크러시만 · 100% = 칩튠 신스만</div>
+    </div>
+    <div class="ctrl">
+      <label>최대 변환 길이 <b id="durVal"></b></label>
+      <select id="maxdur">
+        <option value="180">처음 3분</option>
+        <option value="300">처음 5분</option>
+        <option value="480" selected>처음 8분</option>
+        <option value="900">처음 15분</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- 03 TUNE -->
+  <section class="panel">
+    <h2><span class="no">03</span> TUNE SOUND</h2>
+    <div id="chipCtrls">
+      <div class="group-title">CHIP SYNTH</div>
+      <div class="ctrl"><label>리드 음색 (펄스 듀티)</label>
+        <div class="seg lime small" id="dutySeg">
+          <button class="btn" data-v="0.125">12.5%</button>
+          <button class="btn" data-v="0.25">25%</button>
+          <button class="btn on" data-v="0.5">50%</button>
+        </div></div>
+      <div class="ctrl"><label>리드 옥타브</label>
+        <div class="seg lime small" id="octSeg">
+          <button class="btn on" data-v="auto">AUTO</button>
+          <button class="btn" data-v="-1">-1</button>
+          <button class="btn" data-v="0">0</button>
+          <button class="btn" data-v="1">+1</button>
+        </div></div>
+      <div class="ctrl"><label>펄스 2 채널 (화음)</label>
+        <div class="seg lime small" id="harmSeg">
+          <button class="btn on" data-v="arp">ARPEGGIO</button>
+          <button class="btn" data-v="echo">ECHO</button>
+          <button class="btn" data-v="off">OFF</button>
+        </div></div>
+      <div class="ctrl" id="arpCtrl"><label>아르페지오 속도 <b id="arpVal">20/s</b></label>
+        <input type="range" id="arp" min="8" max="40" step="1" value="20"></div>
+      <label class="check"><input type="checkbox" id="drums" checked><span class="box"></span>노이즈 드럼 채널</label>
+      <label class="check"><input type="checkbox" id="vibrato" checked><span class="box"></span>롱노트 비브라토</label>
+    </div>
+    <div id="crushCtrls">
+      <div class="group-title">BITCRUSHER</div>
+      <div class="ctrl"><label>비트 깊이 <b id="bitsVal">8 BIT</b></label>
+        <input type="range" id="bits" min="2" max="12" step="1" value="8"></div>
+      <div class="ctrl"><label>샘플레이트 <b id="srVal">11025 Hz</b></label>
+        <input type="range" id="sr" min="0" max="6" step="1" value="3"></div>
+      <div class="ctrl"><label>톤 (로우패스) <b id="toneVal">7000 Hz</b></label>
+        <input type="range" id="tone" min="0" max="7" step="1" value="4"></div>
+      <label class="check"><input type="checkbox" id="mono" checked><span class="box"></span>모노 (실기 스피커 느낌)</label>
+    </div>
+  </section>
+</div>
+
+<div class="startbar">
+  <button class="btn start" id="startBtn">▶ PRESS START</button>
+  <button class="btn remix hidden" id="remixBtn" title="다운로드 없이 같은 곡을 현재 설정으로 다시 변환">↻ 같은 곡 다시 변환</button>
+</div>
+
+<!-- STATUS -->
+<section class="panel hidden" id="statusPanel">
+  <div class="lcd">
+    <div class="row"><span><span class="spinner" id="spin"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="stMsg">LOADING…</span></span><span class="pct" id="stPct">0%</span></div>
+    <div class="bar" id="bar"></div>
+    <div class="row" style="font-size:12px;opacity:.85"><span id="stHint">잠시만 기다려 주세요</span><span id="stTime"></span></div>
+  </div>
+</section>
+
+<!-- PLAYER -->
+<section class="panel hidden" id="playerPanel">
+  <h2><span class="no">04</span> NOW PLAYING</h2>
+  <div class="np" id="npTitle"></div>
+  <canvas id="viz" width="900" height="140"></canvas>
+  <div class="transport">
+    <button class="btn play" id="playBtn">▶</button>
+    <div class="ab">
+      <button class="btn a" data-ab="orig">A · 원본</button>
+      <button class="btn b on" data-ab="chip">B · 8-BIT</button>
+    </div>
+    <span class="sub" style="margin:0"><kbd>SPACE</kbd> 재생 · <kbd>A</kbd>/<kbd>B</kbd> 원본·8비트 전환</span>
+    <span class="time" id="time">0:00 / 0:00</span>
+  </div>
+  <div class="seek"><input type="range" id="seek" min="0" max="1000" value="0"></div>
+  <div class="dl">
+    <a id="dlWav"><button class="btn wav">⬇ WAV 다운로드</button></a>
+    <a id="dlMp3"><button class="btn mp3">⬇ MP3 다운로드</button></a>
+  </div>
+  <div class="stats" id="stats"></div>
+  <audio id="aOrig" preload="auto"></audio>
+  <audio id="aChip" preload="auto"></audio>
+</section>
+
+<footer>LOCAL ONLY · 모든 처리는 이 컴퓨터에서 이뤄지며 결과 파일은 1시간 후 자동 삭제됩니다</footer>
+</div>
+
+
+</body>
+</html>
