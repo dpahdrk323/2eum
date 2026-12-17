@@ -6,7 +6,9 @@ __pycache__/
 _site/
 .vscode/chrome-kiosk-profile/
 .vscode/chrome-admin-profile/
+.vscode/chrome-fairy-profile/
 ScentCuration/logs/
+ChristmasFairy/offline-settings.json
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
