@@ -15,6 +15,15 @@
   const tocClose = document.getElementById('tocClose');
   const tocList = document.getElementById('tocList');
 
+  const solutionOpen = document.getElementById('solutionOpen');
+  const solutionOverlay = document.getElementById('solutionOverlay');
+  const solutionClose = document.getElementById('solutionClose');
+  const solutionSheetBody = document.getElementById('solutionSheetBody');
+  const sourceSolutionGrid = document.querySelector('.solution-native .solution-grid');
+  if (solutionSheetBody && sourceSolutionGrid) {
+    solutionSheetBody.appendChild(sourceSolutionGrid.cloneNode(true));
+  }
+
   const mobileQuery = window.matchMedia('(max-width: 860px)');
   const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -85,6 +94,18 @@
     tocToggle.setAttribute('aria-expanded', 'false');
   }
 
+  function openSolution() {
+    if (!solutionOverlay) return;
+    solutionOverlay.hidden = false;
+    if (solutionOpen) solutionOpen.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeSolution() {
+    if (!solutionOverlay) return;
+    solutionOverlay.hidden = true;
+    if (solutionOpen) solutionOpen.setAttribute('aria-expanded', 'false');
+  }
+
   // Mobile HUD button events
   mobPrev.addEventListener('click', () => goTo(currentIndex - 1));
   mobNext.addEventListener('click', () => goTo(currentIndex + 1));
@@ -98,9 +119,21 @@
     if (e.target === tocOverlay) closeToc();
   });
 
+  if (solutionOpen && solutionOverlay && solutionClose) {
+    solutionOpen.addEventListener('click', openSolution);
+    solutionClose.addEventListener('click', closeSolution);
+    solutionOverlay.addEventListener('click', (e) => {
+      if (e.target === solutionOverlay) closeSolution();
+    });
+  }
+
   // Keyboard navigation (Mobile swipe mode only)
   window.addEventListener('keydown', (e) => {
     if (!isMobileMode()) return;
+    if (solutionOverlay && !solutionOverlay.hidden) {
+      if (e.key === 'Escape') closeSolution();
+      return;
+    }
     if (!tocOverlay.hidden) {
       if (e.key === 'Escape') closeToc();
       return;
@@ -207,6 +240,7 @@
 
   mobileQuery.addEventListener('change', () => {
     closeToc();
+    closeSolution();
     updateUI();
     updatePcNav();
   });

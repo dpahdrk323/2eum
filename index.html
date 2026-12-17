@@ -12,8 +12,8 @@
   <!-- PC Architectural Sticky Navigation (Hidden on Mobile & Hidden over Poster) -->
   <header class="pc-nav" id="pcNav" aria-label="전시 섹션 이동">
     <div class="pc-nav-inner">
-      <a class="pc-nav-brand" href="#sec-cover" aria-label="표지로 이동">
-        <span class="pc-nav-wordmark">冬상이몽</span>
+      <a class="pc-nav-brand" href="#sec-cover" aria-label="동(冬)상이몽 표지로 이동">
+        <img class="pc-nav-logo" src="./pamphlet/assets/title-logo-wordmark.png" alt="冬상이몽" decoding="async" />
       </a>
       <span class="pc-nav-rule" aria-hidden="true"></span>
       <nav class="pc-nav-links" aria-label="주요 섹션">
@@ -172,21 +172,21 @@
                   <span class="zone-index" aria-hidden="true">01</span>
                   <div class="zone-info">
                     <p class="zone-name">잔향 (殘香) : 겨울의 향기</p>
-                    <p class="zone-artists">강선아 | 박혜신</p>
+                    <p class="zone-artists">강선아 · 박혜신</p>
                   </div>
                 </li>
                 <li>
                   <span class="zone-index" aria-hidden="true">02</span>
                   <div class="zone-info">
                     <p class="zone-name">공명 (共鳴) : 겨울의 소리</p>
-                    <p class="zone-artists">강선아 | 박혜신 | 권한솔</p>
+                    <p class="zone-artists">강선아 · 권한솔 · 박태현 · 박혜신</p>
                   </div>
                 </li>
                 <li>
                   <span class="zone-index" aria-hidden="true">03</span>
                   <div class="zone-info">
                     <p class="zone-name">온기 (溫氣) : 겨울의 손길</p>
-                    <p class="zone-artists">강선아 | 권한솔 | 박태현 | 박혜신</p>
+                    <p class="zone-artists">강선아 · 권한솔 · 박태현 · 박혜신</p>
                   </div>
                 </li>
                 <li>
@@ -383,10 +383,16 @@
                   <p>공간의 특성과 브랜드의 개성을 담은 맞춤형 향을 개발하고, 향수·디퓨저·생활용품 등 다양한 제품으로 선보입니다. 또한 지역의 이야기와 예술 작품을 향으로 풀어내며, 전시·체험·팝업을 통해 일상에서 향을 만나는 기회를 넓혀 가고 있습니다.</p>
                   <p>이번 전시에서는 작품의 이미지와 감정을 담은 공간 향으로 겨울의 풍경을 더욱 깊이 경험할 수 있도록 함께합니다.</p>
                 </div>
-                <a class="partner-link" href="https://q.me-qr.com/2f5d9bgc" target="_blank" rel="noopener noreferrer" aria-label="아로마무드 공식 홈페이지 열기">
-                  <span>공식 홈페이지</span>
-                  <span class="partner-link-arrow" aria-hidden="true">↗</span>
-                </a>
+                <div class="partner-actions">
+                  <button class="partner-solution-btn" id="solutionOpen" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="solutionOverlay">
+                    <span>주요 서비스 보기</span>
+                    <span class="partner-link-arrow" aria-hidden="true">+</span>
+                  </button>
+                  <a class="partner-link" href="https://q.me-qr.com/2f5d9bgc" target="_blank" rel="noopener noreferrer" aria-label="아로마무드 공식 홈페이지 열기">
+                    <span>공식 홈페이지</span>
+                    <span class="partner-link-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </div>
 
               <div class="solution-native">
@@ -558,6 +564,20 @@
             <button class="toc-close" id="tocClose" type="button" aria-label="목차 닫기">✕</button>
           </div>
           <ol class="toc-list" id="tocList"></ol>
+        </div>
+      </div>
+
+      <!-- Mobile Scent Solution Popup Overlay (Hidden on PC) -->
+      <div class="solution-overlay" id="solutionOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="solutionSheetTitle">
+        <div class="solution-sheet">
+          <div class="solution-sheet-head">
+            <div class="solution-sheet-titles">
+              <p class="solution-title" id="solutionSheetTitle">SCENT SOLUTION</p>
+              <p class="solution-sub">향으로 완성하는 브랜드의 가치</p>
+            </div>
+            <button class="solution-close" id="solutionClose" type="button" aria-label="SCENT SOLUTION 닫기">✕</button>
+          </div>
+          <div class="solution-sheet-body" id="solutionSheetBody"></div>
         </div>
       </div>
     </main>
