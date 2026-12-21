@@ -292,7 +292,8 @@ function App() {
     currentLogIdRef.current = null
   }, [stopCamera])
 
-  // Preload lightweight Aroma:Mood SVG logo and Pretendard font for crisp canvas receipts.
+  // Preload lightweight Aroma:Mood SVG logo and all Korean font unicode-range slices
+  // (Gowun Batang, Paperlogy, Pretendard, DM Sans) so questions & receipts render with zero FOUT.
   useEffect(() => {
     const img = new Image()
     img.src = aromaMoodLogo
@@ -300,11 +301,40 @@ function App() {
       logoImageRef.current = img
     }
     if (document.fonts?.load) {
-      void document.fonts.load('700 19px "Pretendard"')
-      void document.fonts.load('600 19px "Pretendard"')
-      void document.fonts.load('500 19px "Pretendard"')
-      void document.fonts.load('400 19px "Gowun Batang"')
-      void document.fonts.load('700 22px "Gowun Batang"')
+      const allStrings: string[] = [
+        copy.intro.titleLine1,
+        copy.intro.titleLine2,
+        copy.intro.titleEmphasis,
+        copy.intro.descriptionLine1,
+        copy.intro.descriptionLine2,
+        copy.intro.startButton,
+        copy.intro.duration,
+        copy.question.neutral,
+        copy.question.previous,
+        copy.question.next,
+        copy.question.showResults,
+        ...copy.questions.flatMap((q) => [q.text, q.left, q.right]),
+        copy.result.titleLine1,
+        copy.result.titleEmphasis,
+        copy.result.descriptionLine1,
+        copy.result.descriptionLine2,
+        copy.result.restart,
+        copy.result.returnNotice,
+        ...Object.values(perfumes).flatMap((p) => [p.name, p.koreanName, p.artist || '', p.description]),
+        RECEIPT_FOOTER_MESSAGE,
+        '작가 아로마무드 사진 촬영 영수증 출력 미리보기 0123456789',
+      ]
+      const uniqueGlyphs = Array.from(new Set(allStrings.join(''))).join('')
+      void Promise.allSettled([
+        document.fonts.load('400 24px "Gowun Batang"', uniqueGlyphs),
+        document.fonts.load('700 36px "Gowun Batang"', uniqueGlyphs),
+        document.fonts.load('400 24px "Paperlogy"', uniqueGlyphs),
+        document.fonts.load('700 24px "Paperlogy"', uniqueGlyphs),
+        document.fonts.load('400 16px "Pretendard"', uniqueGlyphs),
+        document.fonts.load('600 16px "Pretendard"', uniqueGlyphs),
+        document.fonts.load('700 16px "Pretendard"', uniqueGlyphs),
+        document.fonts.load('600 16px "DM Sans"', 'PERSONAL SCENT RECEIPT YOUR MATCH 0123456789'),
+      ])
     }
   }, [])
 
@@ -782,7 +812,7 @@ function App() {
                   <span>{copy.fragrance.brandLabel}</span>
                 </div>
                 <div className="perfume-name">{perfume.koreanName || perfume.name}</div>
-                {perfume.artist && <div className="perfume-artist">{perfume.artist} 작가</div>}
+                {formatPerfumeCredit(perfume) && <div className="perfume-artist">{formatPerfumeCredit(perfume)}</div>}
                 <div className="perfume-desc-blocks">
                   {perfume.description
                     .split(',')
@@ -1298,6 +1328,12 @@ function wrapCanvasText(context: CanvasRenderingContext2D, text: string, maxWidt
   return lines
 }
 
+function formatPerfumeCredit(perfume: Perfume): string {
+  if (perfume.artistLabel) return perfume.artistLabel
+  if (!perfume.artist) return ''
+  return perfume.artist === '아로마무드' ? '아로마무드' : `${perfume.artist} 작가`
+}
+
 function drawReceipt(
   perfume: (typeof window.fragranceQuizContent.perfumes)[TypeCode],
   photo: HTMLCanvasElement | null,
@@ -1343,7 +1379,7 @@ function drawReceipt(
   const photoHeight = photo ? Math.round(photo.height * photoScale) : 0
 
   const perfumeDisplayName = perfume.koreanName || perfume.name
-  const artistCredit = perfume.artist ? `${perfume.artist} 작가` : ''
+  const artistCredit = formatPerfumeCredit(perfume)
 
   // Pass 1: compute exact content height so top and bottom padding are strictly equal.
   let measureY = topPadding

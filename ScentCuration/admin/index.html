@@ -582,8 +582,14 @@
         AX: { koreanName: '눈 오는 풍경', artist: '박혜신', description: '찬 겨울에서도 피어나는 따듯함, 겨울밤의 온기' },
         AY: { koreanName: '둥지(겨울)', artist: '강선아', description: '포근하게 품어주는 겨울, 나를 감싸주는 포근함' },
         BX: { koreanName: '나무 그림자', artist: '박혜신', description: '서늘한 공기 사이로 스며드는 빛, 숲의 맑은 공기' },
-        BY: { koreanName: '여기서 자고 싶다', artist: '권한솔', description: '차가운 겨울 속 잠시의 쉼, 나른한 오후의 여백' },
+        BY: { koreanName: '언모티브 21', artist: '아로마무드', artistLabel: '아로마무드', description: '차가운 겨울 속 잠시의 쉼, 나른한 오후의 여백' },
       };
+      function formatPerfumeCredit(p) {
+        if (!p) return '';
+        if (p.artistLabel) return p.artistLabel;
+        if (!p.artist) return '';
+        return p.artist === '아로마무드' ? '아로마무드' : `${p.artist} 작가`;
+      }
       const perfumes = (window.fragranceQuizContent && window.fragranceQuizContent.perfumes) || fallbackPerfumes;
       const typeKeys = Object.keys(perfumes);
 
@@ -631,7 +637,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'seg-btn' + (key === state.typeKey ? ' is-active' : '');
-        btn.innerHTML = `${p.koreanName || p.name}<small>${p.artist ? p.artist + ' 작가' : key}</small>`;
+        btn.innerHTML = `${p.koreanName || p.name}<small>${formatPerfumeCredit(p) || key}</small>`;
         btn.addEventListener('click', () => {
           state.typeKey = key;
           perfumeBtns.forEach((b, idx) => b.classList.toggle('is-active', typeKeys[idx] === key));
@@ -1483,7 +1489,7 @@
         }
 
         const perfumeDisplayName = perfume.koreanName || perfume.name;
-        const artistCredit = perfume.artist ? `${perfume.artist} 작가` : '';
+        const artistCredit = formatPerfumeCredit(perfume);
 
         let measureY = topPadding;
         if (photo) {
@@ -1624,6 +1630,15 @@
         unlock();
       }
 
+      if (document.fonts && document.fonts.load) {
+        const sample = Object.values(perfumes)
+          .map((p) => `${p.koreanName || p.name} ${formatPerfumeCredit(p)} ${p.description}`)
+          .join(' ') + ' ' + RECEIPT_FOOTER_MESSAGE;
+        Promise.allSettled([
+          document.fonts.load('400 24px "Gowun Batang"', sample),
+          document.fonts.load('700 36px "Gowun Batang"', sample),
+        ]).then(() => { if (!app.hidden) renderAll(); });
+      }
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => { if (!app.hidden) renderAll(); });
       }

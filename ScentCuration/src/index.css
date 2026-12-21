@@ -40,7 +40,7 @@ html,body,#root{width:100%;min-height:100%;margin:0;background:#e8e6e0}.shell{wi
 .scale-labels span:first-child{text-align:left;min-width:0}
 .scale-labels span:nth-child(2){text-align:center;white-space:nowrap}
 .scale-labels span:last-child{text-align:right;min-width:0}
-.quiz-view .question-title,.quiz-view h1,.result-title{font-weight:800}
+.quiz-view .question-title,.quiz-view h1,.result-title{font-weight:700}
 
 .quadrant-graph{width:100%;max-width:560px;margin:0 auto}
 .quadrant-graph svg{display:block;width:100%;height:auto;overflow:visible}
@@ -101,7 +101,7 @@ body{font-weight:400}
 .scale-labels{width:min(100%,720px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 @media(max-width:640px){.quiz-view .scale-point{width:52px;height:41.6px;flex:0 0 52px}}
 
-.quiz-view .scale-point{font-family:'Gowun Batang',serif;font-weight:800}
+.quiz-view .scale-point{font-family:'Gowun Batang',serif;font-weight:700}
 .result-view .visual-panel{grid-template-rows:min(50vh,520px) minmax(0,1fr);min-height:0}
 .result-view .visual-image{max-height:50vh}
 .image-title.result-image-title,.result-image-title small,.visual-caption .perfume-name,.visual-caption .perfume-sub,.visual-caption .notes-list,.visual-caption .perfume-description,.notes-list span{font-family:'DM Sans','Gowun Batang',serif}

@@ -1,6 +1,6 @@
 export type TypeCode = 'AX' | 'AY' | 'BX' | 'BY'
 export type Question = { axis: 1 | 2; text: string; left: string; right: string }
-export type Perfume = { code: TypeCode; name: string; koreanName: string; artist?: string; family: string; notes: string[]; description: string; image: string }
+export type Perfume = { code: TypeCode; name: string; koreanName: string; artist?: string; artistLabel?: string; family: string; notes: string[]; description: string; image: string }
 
 declare global {
   interface Window {

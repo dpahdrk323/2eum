@@ -306,7 +306,7 @@
               <th class="num">눈 오는 풍경</th>
               <th class="num">둥지(겨울)</th>
               <th class="num">나무 그림자</th>
-              <th class="num">여기서 자고 싶다</th>
+              <th class="num">언모티브 21</th>
               <th class="num">영수증 출력</th>
             </tr>
           </thead>
@@ -345,7 +345,8 @@
     const STORAGE_KEY = 'scentCuration_testLogs_v1';
     const AUTH_SESSION_KEY = 'scentCuration_logUnlocked';
     const PASSCODE = '0803';
-    const SCENT_ORDER = ['눈 오는 풍경', '둥지(겨울)', '나무 그림자', '여기서 자고 싶다'];
+    const SCENT_ORDER = ['눈 오는 풍경', '둥지(겨울)', '나무 그림자', '언모티브 21'];
+    const normalizeScentName = (name) => (name === '여기서 자고 싶다' ? '언모티브 21' : name);
 
     const gateEl = document.getElementById('gate');
     const dashEl = document.getElementById('dash');
@@ -404,7 +405,7 @@
 
       for (const entry of logs) {
         const date = entry.date || (entry.timestamp ? entry.timestamp.slice(0, 10) : '알 수 없음');
-        const name = entry.perfumeName || '-';
+        const name = normalizeScentName(entry.perfumeName || '-');
         const printed = Boolean(entry.printed);
 
         if (date === today) todayCount += 1;
@@ -466,7 +467,7 @@
               <tr>
                 <td class="mono">${item.date || '-'}</td>
                 <td class="mono">${item.time || '-'}</td>
-                <td><strong>${item.perfumeName || '-'}</strong></td>
+                <td><strong>${normalizeScentName(item.perfumeName || '-')}</strong></td>
                 <td class="mono">${item.typeCode || '-'}</td>
                 <td>${item.printed ? '<span class="badge printed">출력함</span>' : '<span class="badge">미출력</span>'}</td>
               </tr>

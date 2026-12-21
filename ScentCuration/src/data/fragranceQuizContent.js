@@ -9,7 +9,7 @@
 //   AX: 눈 오는 풍경 (따듯한 온기 × 풍경과 여운)
 //   AY: 둥지 (따듯한 온기 × 안온한 쉼)
 //   BX: 나무 그림자 (서늘한 공기 × 풍경과 여운)
-//   BY: 여기서 자고 싶다 (서늘한 공기 × 안온한 쉼)
+//   BY: 언모티브 21 (서늘한 공기 × 안온한 쉼)
 const copy = {
   intro: {
     eyebrow: 'FIND YOUR SIGNATURE SCENT',
@@ -99,13 +99,14 @@ const perfumes = {
   },
   BY: {
     code: 'BY',
-    name: '여기서 자고 싶다',
-    koreanName: '여기서 자고 싶다',
-    artist: '권한솔',
+    name: '언모티브 21',
+    koreanName: '언모티브 21',
+    artist: '아로마무드',
+    artistLabel: '아로마무드',
     family: '',
     notes: [],
     description: '차가운 겨울 속 잠시의 쉼, 나른한 오후의 여백',
-    image: './public/perfumes/want-to-sleep-here.jpg',
+    image: './public/perfumes/unmotive-21.jpg',
   },
 }
 
