@@ -9,6 +9,7 @@
   const hudTitle = document.getElementById('hudTitle');
   const hudCounter = document.getElementById('hudCounter');
   const hudProgressFill = document.getElementById('hudProgressFill');
+  const mobTopLang = document.getElementById('mobTopLang');
 
   const tocToggle = document.getElementById('tocToggle');
   const tocOverlay = document.getElementById('tocOverlay');
@@ -20,9 +21,12 @@
   const solutionClose = document.getElementById('solutionClose');
   const solutionSheetBody = document.getElementById('solutionSheetBody');
   const sourceSolutionGrid = document.querySelector('.solution-native .solution-grid');
-  if (solutionSheetBody && sourceSolutionGrid) {
+  function syncSolutionPopupGrid() {
+    if (!solutionSheetBody || !sourceSolutionGrid) return;
+    solutionSheetBody.innerHTML = '';
     solutionSheetBody.appendChild(sourceSolutionGrid.cloneNode(true));
   }
+  syncSolutionPopupGrid();
 
   const mobileQuery = window.matchMedia('(max-width: 860px)');
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -71,6 +75,15 @@
       s.setAttribute('aria-hidden', active ? 'false' : 'true');
       s.classList.toggle('is-current', active);
     });
+
+    if (mobTopLang) {
+      const activeSlide = slides[currentIndex];
+      const isCover = currentIndex === 0;
+      mobTopLang.hidden = isCover;
+      if (!isCover && activeSlide) {
+        mobTopLang.dataset.tone = activeSlide.classList.contains('slide--burgundy') ? 'light' : 'dark';
+      }
+    }
 
     tocButtons.forEach((btn, idx) => {
       btn.classList.toggle('is-active', idx === currentIndex);
@@ -324,7 +337,7 @@
   }, { passive: true });
 
   // Mobile Exhibition Map Interactive Inline Description (Big map by default -> swaps below on tap)
-  const mapZones = {
+  let mapZones = (window.PAMPHLET_I18N && window.PAMPHLET_I18N.ko.mapZones) || {
     scent: {
       index: '01',
       title: '잔향 (殘香) : 겨울의 향기',
@@ -509,4 +522,178 @@
   updatePcNav();
   updatePrefaceScroll();
   setupScrollReveal();
+
+  // ============================================================
+  // BILINGUAL SWITCHING (KOR / ENG)
+  // ============================================================
+  const LANG_STORAGE_KEY = '2eum.pamphlet.lang';
+  const langButtons = Array.from(document.querySelectorAll('[data-lang]'));
+
+  function detectInitialLang() {
+    const param = new URLSearchParams(window.location.search).get('lang');
+    if (param === 'en' || param === 'ko') return param;
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === 'en' || saved === 'ko') return saved;
+    } catch {
+      // Ignore storage access errors
+    }
+    return 'ko';
+  }
+
+  function applyLanguage(lang, { persist = true } = {}) {
+    const dict = window.PAMPHLET_I18N && window.PAMPHLET_I18N[lang];
+    if (!dict) return;
+
+    document.documentElement.lang = lang;
+    document.title = dict.pageTitle;
+
+    if (persist) {
+      try { window.localStorage.setItem(LANG_STORAGE_KEY, lang); } catch {}
+    }
+
+    langButtons.forEach((btn) => {
+      const active = btn.dataset.lang === lang;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    // PC Nav links
+    pcNavLinks.forEach((link) => {
+      const key = link.dataset.section;
+      if (key && dict.nav[key]) link.textContent = dict.nav[key];
+    });
+
+    // Slide titles (HUD + TOC)
+    slides.forEach((slide, idx) => {
+      if (dict.slideTitles[idx]) slide.dataset.title = dict.slideTitles[idx];
+    });
+    tocButtons.forEach((btn, idx) => {
+      const labelSpan = btn.querySelector('span:last-child');
+      if (labelSpan && dict.slideTitles[idx]) labelSpan.textContent = dict.slideTitles[idx];
+    });
+
+    // Simple UI strings
+    const setText = (sel, text) => {
+      const el = document.querySelector(sel);
+      if (el && typeof text === 'string') el.textContent = text;
+    };
+    setText('.swipe-hint', dict.ui.swipeHint);
+    setText('.pc-scroll-cue', dict.ui.scrollCue);
+    setText('#prefaceScrollCue', dict.ui.prefaceScrollCue);
+    setText('.toc-heading', dict.ui.tocHeading);
+    setText('.map-inline-prompt', dict.ui.mapPrompt);
+    setText('#mapDetailReset', dict.ui.mapClose);
+    setText('#solutionOpen > span:first-child', dict.ui.solutionOpen);
+    setText('.partner-link > span:first-child', dict.ui.partnerLink);
+    document.querySelectorAll('.solution-sub').forEach((el) => {
+      el.textContent = dict.ui.solutionSub;
+    });
+
+    // SVG Map zone text labels
+    Object.entries(dict.svgMap).forEach(([zoneKey, lines]) => {
+      const group = document.querySelector(`[data-map-zone="${zoneKey}"]`);
+      if (!group) return;
+      const texts = group.querySelectorAll('text');
+      lines.forEach((line, i) => {
+        if (texts[i]) texts[i].textContent = line;
+      });
+    });
+
+    // Mobile interactive map zones
+    mapZones = dict.mapZones;
+    if (selectedMapZone && mapZones[selectedMapZone]) {
+      const info = mapZones[selectedMapZone];
+      mapDetailIndex.textContent = `ZONE ${info.index}`;
+      mapDetailTitle.textContent = info.title;
+      mapDetailArtists.textContent = info.artists;
+      mapDetailDesc.textContent = info.desc;
+    }
+
+    // Main content sections
+    const setHtml = (sel, html) => {
+      const el = document.querySelector(sel);
+      if (el && typeof html === 'string') el.innerHTML = html;
+    };
+    setHtml('#prefaceBody', dict.html.prefaceBody);
+    setText('#sec-map .serif-title', dict.html.mapTitle);
+    setHtml('#sec-map .zone-list', dict.html.zoneList);
+
+    // 4 Artists
+    const artistSlides = Array.from(document.querySelectorAll('.slide--artist'));
+    artistSlides.forEach((slide, idx) => {
+      const data = dict.html.artists[idx];
+      if (!data) return;
+      const nameEl = slide.querySelector('.artist-name');
+      const quoteEl = slide.querySelector('.artist-quote');
+      const bioEl = slide.querySelector('.artist-bio');
+      if (nameEl) nameEl.textContent = data.name;
+      if (quoteEl) quoteEl.innerHTML = data.quote;
+      if (bioEl) bioEl.innerHTML = data.bio;
+    });
+
+    // Programs
+    setText('#sec-programs .serif-title', dict.html.programsTitle);
+    programTabs.forEach((tab, idx) => {
+      const label = tab.querySelector('.program-tab-label');
+      if (label && dict.html.programTabs[idx]) label.textContent = dict.html.programTabs[idx];
+    });
+    programPanels.forEach((panel, idx) => {
+      if (dict.html.programPanels[idx]) panel.innerHTML = dict.html.programPanels[idx];
+    });
+
+    // Partner & Scent Solution
+    setText('.partner-kicker', dict.html.partnerKicker);
+    setHtml('.partner-copy', dict.html.partnerCopy);
+    const solutionKoEls = Array.from(document.querySelectorAll('.solution-native .solution-ko'));
+    solutionKoEls.forEach((el, idx) => {
+      if (dict.html.solutionItems[idx]) el.innerHTML = dict.html.solutionItems[idx];
+    });
+    syncSolutionPopupGrid();
+
+    // Capturing the Scents
+    setText('.slide--scents .serif-title', dict.html.scentTitle);
+    setHtml('.slide--scents .scent-body', dict.html.scentBody);
+
+    // Credits
+    setHtml('.credit-intro', dict.html.creditIntro);
+    const creditLabels = Array.from(document.querySelectorAll('#sec-credits .credit-label'));
+    const labelOrder = [
+      dict.html.creditLabels.hosts,
+      dict.html.creditLabels.planning,
+      dict.html.creditLabels.collab,
+      dict.html.creditLabels.music,
+      dict.html.creditLabels.interactive,
+    ];
+    creditLabels.forEach((el, idx) => {
+      if (labelOrder[idx]) el.innerHTML = labelOrder[idx];
+    });
+    const creditTeamEl = document.querySelector('.credit-team-name');
+    if (creditTeamEl) {
+      creditTeamEl.textContent = dict.html.creditTeamName || '';
+      creditTeamEl.hidden = !dict.html.creditTeamName;
+    }
+    const creditValues = Array.from(document.querySelectorAll('#sec-credits .credit-value'));
+    if (creditValues[0]) creditValues[0].textContent = dict.html.creditMembers;
+    if (creditValues[1]) creditValues[1].textContent = dict.html.creditMusic;
+    if (creditValues[2]) creditValues[2].textContent = dict.html.creditInteractive;
+    setText('.credit-text-item', dict.html.creditPartnerText);
+
+    updateUI();
+    updatePrefaceScroll();
+  }
+
+  langButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetLang = btn.dataset.lang;
+      if (targetLang === 'ko' || targetLang === 'en') {
+        applyLanguage(targetLang, { persist: true });
+      }
+    });
+  });
+
+  const initialLang = detectInitialLang();
+  if (initialLang !== 'ko') {
+    applyLanguage(initialLang, { persist: false });
+  }
 })();

@@ -23,6 +23,11 @@
         <a class="pc-nav-link" href="#sec-programs" data-section="sec-programs">체험형 프로그램</a>
         <a class="pc-nav-link" href="#sec-partner" data-section="sec-partner">협력</a>
         <a class="pc-nav-link" href="#sec-credits" data-section="sec-credits">크레딧</a>
+        <div class="lang-switch lang-switch--nav" role="group" aria-label="Language switcher">
+          <button class="lang-btn is-active" type="button" data-lang="ko" aria-pressed="true">KOR</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">ENG</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -41,13 +46,42 @@
             <div class="cover-layout">
               <h1 class="sr-only">동(冬)상이몽: 같은 겨울, 다른 시선</h1>
               <div class="cover-top">
-                <img class="poster-title" src="./pamphlet/assets/title-logo.png" alt="冬상이몽 : 같은 겨울, 다른 시선" decoding="async" fetchpriority="high" />
-                <img class="poster-date" src="./pamphlet/assets/poster-date.svg" alt="2026. 12.23 수 — 12.28 월, 10:00-18:00, 언더스탠드에비뉴, 아트스탠드" decoding="async" />
+                <img class="poster-title lang-ko-only" src="./pamphlet/assets/title-logo.png" alt="冬상이몽 : 같은 겨울, 다른 시선" decoding="async" fetchpriority="high" />
+                <div class="cover-en-title lang-en-only" aria-hidden="true">
+                  <p class="cover-en-main">Dong(冬)-Sang-I-Mong</p>
+                  <p class="cover-en-sub">: The Same Winter,<br />Different Perspectives</p>
+                </div>
+                <img class="poster-date lang-ko-only" src="./pamphlet/assets/poster-date.svg" alt="2026. 12.23 수 — 12.28 월, 10:00-18:00, 언더스탠드에비뉴, 아트스탠드" decoding="async" />
+                <div class="cover-en-date lang-en-only" aria-hidden="true">
+                  <p class="cover-en-year">2026.</p>
+                  <p class="cover-en-day"><strong class="cover-en-num">12.23</strong><span class="cover-en-wk">Wed</span></p>
+                  <span class="cover-en-dash" aria-hidden="true"></span>
+                  <p class="cover-en-day"><strong class="cover-en-num">12.28</strong><span class="cover-en-wk">Mon</span></p>
+                  <p class="cover-en-hours">10:00 - 18:00</p>
+                  <span class="cover-en-divider" aria-hidden="true"></span>
+                  <p class="cover-en-venue">Under Stand Avenue,<br />Art Stand</p>
+                </div>
               </div>
               <div class="cover-bottom">
-                <img class="poster-artists" src="./pamphlet/assets/poster-artists.svg" alt="참여 작가: 강선아, 권한솔, 박태현, 박혜신" decoding="async" />
-                <p class="swipe-hint" aria-hidden="true">넘겨보기 →</p>
-                <a class="pc-scroll-cue" href="#sec-preface" aria-label="전시 소개로 이동">아래로 ↓</a>
+                <img class="poster-artists lang-ko-only" src="./pamphlet/assets/poster-artists.svg" alt="참여 작가: 강선아, 권한솔, 박태현, 박혜신" decoding="async" />
+                <div class="cover-en-artists lang-en-only" aria-hidden="true">
+                  <p class="cover-en-artists-label">Featured Artists</p>
+                  <ul class="cover-en-artists-list">
+                    <li>Kang Sun-ah</li>
+                    <li>Kwon Han-sol</li>
+                    <li>Park Tae-hyun</li>
+                    <li>Park Hye-shin</li>
+                  </ul>
+                </div>
+                <div class="cover-bottom-right">
+                  <div class="lang-switch lang-switch--cover" role="group" aria-label="Language switcher">
+                    <button class="lang-btn is-active" type="button" data-lang="ko" aria-pressed="true">KOR</button>
+                    <span class="lang-sep" aria-hidden="true">/</span>
+                    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">ENG</button>
+                  </div>
+                  <p class="swipe-hint" aria-hidden="true">넘겨보기 →</p>
+                  <a class="pc-scroll-cue" href="#sec-preface" aria-label="전시 소개로 이동">아래로 ↓</a>
+                </div>
               </div>
             </div>
           </section>
@@ -58,7 +92,11 @@
           <section class="slide slide--burgundy slide--preface" id="sec-preface" data-title="전시 서문" aria-label="02 전시 서문">
             <div class="slide-frame slide-frame--cream">
               <header class="preface-header">
-                <img class="preface-title-logo" src="./pamphlet/assets/title-logo.png" alt="동(冬)상이몽: 같은 겨울, 다른 시선" decoding="async" />
+                <img class="preface-title-logo lang-ko-only" src="./pamphlet/assets/title-logo.png" alt="동(冬)상이몽: 같은 겨울, 다른 시선" decoding="async" />
+                <div class="preface-en-head lang-en-only" aria-hidden="true">
+                  <p class="preface-en-title">Dong(冬)-Sang-I-Mong</p>
+                  <p class="preface-en-sub">: The Same Winter, Different Perspectives</p>
+                </div>
               </header>
               <div class="preface-scroll-wrap" id="prefaceScrollWrap">
                 <div class="preface-body" id="prefaceBody">
@@ -556,6 +594,13 @@
         </div>
       </nav>
 
+      <!-- Mobile Top-Right Language Switcher (Slides 02–11, Hidden on Cover & PC) -->
+      <div class="lang-switch lang-switch--mobile-top" id="mobTopLang" data-tone="light" hidden role="group" aria-label="Language switcher">
+        <button class="lang-btn is-active" type="button" data-lang="ko" aria-pressed="true">KOR</button>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">ENG</button>
+      </div>
+
       <!-- Mobile Table of Contents Overlay -->
       <div class="toc-overlay" id="tocOverlay" hidden role="dialog" aria-modal="true" aria-label="팜플렛 목차">
         <div class="toc-sheet">
@@ -583,6 +628,7 @@
     </main>
   </div>
 
+  <script src="./pamphlet/i18n.js" defer></script>
   <script src="./pamphlet/app.js" defer></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 /* ============================================================
-   WEBFONTS: 리디바탕, 부산단디명조, 부산단디고딕
+   WEBFONTS: 리디바탕, 부산단디명조, 부산단디고딕, Newsreader (EN)
 ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500;6..72,600&display=swap');
 @font-face {
   font-family: 'RIDIBatang';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/RIDIBatang.woff') format('woff');
@@ -69,6 +70,7 @@
   --tonal-on-cream: rgba(36, 23, 28, 0.032);
   --tonal-on-burgundy: rgba(252, 231, 202, 0.05);
   --font-serif: 'RIDIBatang', 'BusanDandiMyungjo', Georgia, serif;
+  --font-en-serif: 'Newsreader', 'RIDIBatang', Georgia, serif;
   --font-batang: 'RIDIBatang', 'BusanDandiMyungjo', Georgia, serif;
   --font-sans: 'BusanDandiGothic', -apple-system, BlinkMacSystemFont, sans-serif;
   --hud-h: 46px;
@@ -91,6 +93,279 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Bilingual visibility helpers */
+html[lang="ko"] .lang-en-only { display: none !important; }
+html[lang="en"] .lang-ko-only { display: none !important; }
+
+/* Language Switcher (KOR / ENG) — borderless editorial typography */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  flex-shrink: 0;
+}
+.lang-btn {
+  border: 0;
+  background: transparent;
+  padding: 2px 3px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(36, 23, 28, 0.44);
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+.lang-btn:hover { color: var(--burgundy-deep); }
+.lang-btn.is-active {
+  color: var(--burgundy-deep);
+  font-weight: 700;
+}
+.lang-sep {
+  font-size: 10px;
+  color: rgba(36, 23, 28, 0.24);
+  user-select: none;
+}
+
+.lang-switch--cover {
+  display: inline-flex;
+}
+.lang-switch--cover .lang-btn {
+  color: rgba(255, 255, 255, 0.62);
+  text-shadow: 0 1px 8px rgba(36, 14, 22, 0.35);
+}
+.lang-switch--cover .lang-btn:hover,
+.lang-switch--cover .lang-btn.is-active { color: #fff; }
+.lang-switch--cover .lang-sep { color: rgba(255, 255, 255, 0.35); }
+
+.lang-switch--mobile-top {
+  position: absolute;
+  top: max(18px, calc(env(safe-area-inset-top) + 8px));
+  right: 20px;
+  z-index: 12;
+  padding: 3px 6px;
+  border-radius: 4px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.22s ease, background-color 0.22s ease;
+}
+.lang-switch--mobile-top[hidden] {
+  display: none;
+}
+.lang-switch--mobile-top[data-tone="light"] {
+  background: rgba(124, 58, 79, 0.84);
+}
+.lang-switch--mobile-top[data-tone="light"] .lang-btn {
+  color: rgba(252, 231, 202, 0.56);
+}
+.lang-switch--mobile-top[data-tone="light"] .lang-btn.is-active {
+  color: var(--cream-ink);
+}
+.lang-switch--mobile-top[data-tone="light"] .lang-sep {
+  color: rgba(252, 231, 202, 0.3);
+}
+.lang-switch--mobile-top[data-tone="dark"] {
+  background: rgba(250, 247, 242, 0.86);
+}
+.lang-switch--mobile-top[data-tone="dark"] .lang-btn {
+  color: rgba(36, 23, 28, 0.44);
+}
+.lang-switch--mobile-top[data-tone="dark"] .lang-btn.is-active {
+  color: var(--burgundy-deep);
+}
+.lang-switch--mobile-top[data-tone="dark"] .lang-sep {
+  color: rgba(36, 23, 28, 0.24);
+}
+
+/* English Cover & Preface Editorial Lockups (calibrated 1:1 to Korean poster SVGs) */
+.cover-en-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 4px;
+  color: #f5f6f7;
+  pointer-events: none;
+  user-select: none;
+}
+.cover-en-main {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-size: clamp(27px, 7vw, 41px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: #f5f6f7;
+}
+.cover-en-sub {
+  margin: 7px 0 0;
+  font-family: var(--font-en-serif);
+  font-size: clamp(14.5px, 3.8vw, 19.5px);
+  font-weight: 300;
+  line-height: 1.36;
+  letter-spacing: 0;
+  color: rgba(245, 246, 247, 0.94);
+}
+.cover-en-date {
+  width: clamp(98px, 28vw, 138px);
+  margin-top: clamp(14px, 3dvh, 26px);
+  flex-shrink: 0;
+  text-align: right;
+  color: #f5f6f7;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.cover-en-date p {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-weight: 300;
+}
+.cover-en-year {
+  font-size: clamp(12px, 3.2vw, 15.5px);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  margin-bottom: 3px;
+}
+.cover-en-day {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.cover-en-num {
+  font-size: clamp(23px, 6.2vw, 31px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cover-en-wk {
+  font-size: clamp(10.5px, 2.7vw, 13.5px);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  opacity: 0.94;
+}
+.cover-en-dash {
+  display: block;
+  width: clamp(12px, 3.4vw, 18px);
+  height: 1px;
+  background: rgba(245, 246, 247, 0.9);
+  margin: clamp(4px, 0.8dvh, 7px) 2px;
+}
+.cover-en-hours {
+  margin-top: clamp(7px, 1.3dvh, 11px) !important;
+  font-size: clamp(12.5px, 3.2vw, 15.5px);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+.cover-en-divider {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: rgba(245, 246, 247, 0.84);
+  margin: clamp(6px, 1.1dvh, 10px) 0;
+}
+.cover-en-venue {
+  font-size: clamp(11px, 2.8vw, 13.5px);
+  font-weight: 300;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.cover-en-artists {
+  width: clamp(136px, 40vw, 190px);
+  color: #f5f6f7;
+  pointer-events: none;
+  user-select: none;
+}
+.cover-en-artists-label {
+  margin: 0 0 clamp(8px, 1.3dvh, 12px);
+  font-family: var(--font-en-serif);
+  font-size: clamp(18px, 4.8vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding-left: clamp(9px, 2.4vw, 13px);
+  border-left: 1.5px solid rgba(245, 246, 247, 0.84);
+  line-height: 1.18;
+  white-space: nowrap;
+}
+.cover-en-artists-list {
+  margin: 0;
+  padding: 0 0 0 clamp(11px, 2.8vw, 15px);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.85dvh, 8px);
+}
+.cover-en-artists-list li {
+  font-family: var(--font-en-serif);
+  font-size: clamp(15px, 4vw, 19.5px);
+  font-weight: 300;
+  line-height: 1.22;
+  letter-spacing: 0;
+}
+
+/* Slightly larger readable English body typography */
+html[lang="en"] .preface-body p,
+html[lang="en"] .preface-body p.emph {
+  font-size: clamp(14.5px, 3.9vw, 16px);
+  line-height: 1.75;
+}
+html[lang="en"] .artist-bio p,
+html[lang="en"] .program-text,
+html[lang="en"] .partner-copy p,
+html[lang="en"] .scent-intro,
+html[lang="en"] .scent-closing,
+html[lang="en"] .credit-intro {
+  font-size: clamp(13.8px, 3.7vw, 15.2px);
+}
+html[lang="en"] .zone-name {
+  font-size: clamp(14.5px, 3.8vw, 16px);
+}
+html[lang="en"] .zone-artists {
+  font-size: clamp(12.8px, 3.3vw, 14px);
+}
+html[lang="en"] .artist-quote,
+html[lang="en"] .program-lead,
+html[lang="en"] .program-steps li,
+html[lang="en"] .partner-lead-strong {
+  font-weight: 600;
+}
+.cover-bottom-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.preface-en-head {
+  text-align: center;
+  color: var(--cream-ink);
+}
+.preface-en-title {
+  margin: 0;
+  font-family: var(--font-en-serif);
+  font-size: clamp(25px, 6.8vw, 35px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.16;
+  white-space: nowrap;
+}
+.preface-en-sub {
+  margin: 6px 0 0;
+  font-family: var(--font-en-serif);
+  font-size: clamp(13.5px, 3.4vw, 16.5px);
+  color: var(--cream-ink-soft);
 }
 
 /* ============================================================
@@ -185,12 +460,22 @@ body {
   width: 100%;
   height: 100%;
   border: 1px solid transparent;
-  padding: clamp(22px, 3.6dvh, 34px) clamp(22px, 6.4vw, 32px);
+  padding: clamp(44px, 6.2dvh, 56px) clamp(22px, 6.4vw, 32px) clamp(22px, 3.6dvh, 34px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: clamp(18px, 2.8dvh, 26px);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 58, 79, 0.24) transparent;
+}
+
+.slide--burgundy .slide-frame {
+  scrollbar-color: rgba(252, 231, 202, 0.3) transparent;
 }
 
 .slide-frame--burgundy {
@@ -1650,7 +1935,7 @@ body {
     padding: 0;
   }
   .slide-frame {
-    padding: 12px 15px;
+    padding: 38px 15px 14px;
     gap: 11px;
   }
   .slide-frame--programs {
@@ -1728,6 +2013,7 @@ body {
   .toc-overlay,
   .solution-overlay,
   .partner-solution-btn,
+  .lang-switch--mobile-top,
   .swipe-hint {
     display: none !important;
   }
@@ -1897,17 +2183,17 @@ body {
   }
 
   .poster-title {
-    width: clamp(320px, 34vw, 480px);
+    width: clamp(270px, 28vw, 400px);
     max-width: none;
   }
 
   .poster-date {
-    width: clamp(135px, 13.5vw, 190px);
-    margin-top: 18px;
+    width: clamp(115px, 11.5vw, 162px);
+    margin-top: 16px;
   }
 
   .poster-artists {
-    width: clamp(150px, 15vw, 205px);
+    width: clamp(128px, 12.8vw, 174px);
   }
 
   .pc-scroll-cue {
@@ -1920,6 +2206,47 @@ body {
     letter-spacing: 0.12em;
     transition: transform 0.25s ease, color 0.2s ease;
   }
+
+  .lang-switch--cover {
+    display: inline-flex;
+    gap: 8px;
+  }
+  .lang-switch--cover .lang-btn {
+    font-size: 22px;
+    padding: 4px 6px;
+  }
+  .lang-switch--cover .lang-sep {
+    font-size: 20px;
+  }
+
+  .cover-en-title { flex: 0 1 auto; max-width: 66%; margin-top: 8px; }
+  .cover-en-main { font-size: clamp(38px, 4vw, 60px); font-weight: 500; white-space: nowrap; }
+  .cover-en-sub { font-size: clamp(18px, 1.9vw, 26px); font-weight: 300; margin-top: 10px; }
+  .cover-en-date { width: clamp(152px, 15vw, 212px); margin-top: 18px; }
+  .cover-en-year { font-size: clamp(15px, 1.4vw, 19.5px); }
+  .cover-en-num { font-size: clamp(32px, 3.2vw, 46px); font-weight: 500; }
+  .cover-en-wk { font-size: clamp(13.5px, 1.25vw, 17px); }
+  .cover-en-dash { width: clamp(18px, 1.7vw, 24px); margin: 8px 2px; }
+  .cover-en-hours { font-size: clamp(16.5px, 1.5vw, 21px); margin-top: 12px !important; }
+  .cover-en-divider { margin: 11px 0; }
+  .cover-en-venue { font-size: clamp(14px, 1.3vw, 18px); }
+  .cover-en-artists { width: clamp(190px, 19vw, 260px); }
+  .cover-en-artists-label { font-size: clamp(24px, 2.3vw, 32px); font-weight: 500; padding-left: 14px; margin-bottom: 12px; }
+  .cover-en-artists-list { padding-left: 16px; gap: 7px; }
+  .cover-en-artists-list li { font-size: clamp(20px, 1.85vw, 26px); font-weight: 300; }
+  .preface-en-title { font-size: clamp(30px, 2.8vw, 40px); }
+  .preface-en-sub { font-size: 17px; }
+
+  html[lang="en"] .preface-body p,
+  html[lang="en"] .preface-body p.emph { font-size: 17.5px; }
+  html[lang="en"] .artist-bio p,
+  html[lang="en"] .program-text,
+  html[lang="en"] .partner-copy p,
+  html[lang="en"] .scent-intro,
+  html[lang="en"] .scent-closing,
+  html[lang="en"] .credit-intro { font-size: 16.5px; }
+  html[lang="en"] .zone-name { font-size: 17.5px; }
+  html[lang="en"] .zone-artists { font-size: 15px; }
 
   .pc-scroll-cue:hover {
     color: #fff;
