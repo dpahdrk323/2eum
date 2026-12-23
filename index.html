@@ -22,6 +22,7 @@
         <a class="pc-nav-link" href="#sec-artists" data-section="sec-artists">참여 작가</a>
         <a class="pc-nav-link" href="#sec-programs" data-section="sec-programs">체험형 프로그램</a>
         <a class="pc-nav-link" href="#sec-partner" data-section="sec-partner">협력</a>
+        <a class="pc-nav-link" href="#sec-info" data-section="sec-info">관람 안내</a>
         <a class="pc-nav-link" href="#sec-credits" data-section="sec-credits">크레딧</a>
         <div class="lang-switch lang-switch--nav" role="group" aria-label="Language switcher">
           <button class="lang-btn is-active" type="button" data-lang="ko" aria-pressed="true">KOR</button>
@@ -41,7 +42,20 @@
                SLIDE 01: 표지 (포스터 원본 배치·간격·서체 반영)
           ============================================================ -->
           <section class="slide slide--cover" id="sec-cover" data-title="표지" aria-label="01 표지">
-            <img class="cover-bg" src="./pamphlet/assets/cover-bg.webp" alt="" decoding="async" fetchpriority="high" />
+            <div class="cover-scene" id="coverScene" aria-hidden="true">
+              <img class="cover-bg" id="coverBg" src="./pamphlet/assets/cover-bg.webp" alt="" decoding="async" fetchpriority="high" />
+              <div class="cover-star-fx" id="coverStarFx">
+                <span class="cover-star-beam"></span>
+                <span class="cover-star-halo"></span>
+                <span class="cover-star-rays"></span>
+                <span class="cover-star-core"></span>
+              </div>
+              <div class="cover-light-waves">
+                <span class="cover-wave cover-wave--a"></span>
+                <span class="cover-wave cover-wave--b"></span>
+                <span class="cover-wave cover-wave--c"></span>
+              </div>
+            </div>
             <!-- 표지: 포스터 원본 서체·구도를 화면 여백에 맞춰 자연스럽게 배치 -->
             <div class="cover-layout">
               <h1 class="sr-only">동(冬)상이몽: 같은 겨울, 다른 시선</h1>
@@ -129,7 +143,7 @@
               </header>
 
               <div class="map-visual">
-                <svg class="floor-svg" viewBox="0 0 296 350" role="img" aria-label="전시장 평면도: 잔향, 공명, 온기, 나의 겨울은 무슨 향일까?, 작가의 겨울">
+                <svg class="floor-svg" viewBox="0 0 296 350" role="img" aria-label="전시장 평면도: 잔향, 공명, 온기, 작가의 겨울, 나의 겨울은 무슨 향일까?">
                   <!-- Floor tint (exact 1:1 proportions from pamphlet) -->
                   <rect x="16" y="78" width="141" height="256" fill="rgba(252,231,202,0.13)" />
                   <rect x="157" y="14" width="123" height="98" fill="rgba(252,231,202,0.13)" />
@@ -174,17 +188,17 @@
                     <text x="16" y="43" text-anchor="middle" fill="#fce7ca" font-size="11.5" font-weight="300" font-family="'BusanDandiGothic', sans-serif" transform="rotate(90 16 43)" dy="4">온기(溫氣)</text>
                   </g>
 
-                  <!-- 전시 4-1: 나의 겨울은 무슨 향일까? (우상단 방) -->
-                  <g class="map-zone-hit" transform="translate(172, 34)" data-map-zone="myscent" role="button" tabindex="0" aria-label="나의 겨울은 무슨 향일까? 구역 보기">
-                    <rect width="60" height="30" rx="5" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1" />
-                    <text x="30" y="13.5" text-anchor="middle" fill="#fce7ca" font-size="8.2" font-weight="300" font-family="'BusanDandiGothic', sans-serif">나의 겨울은</text>
-                    <text x="30" y="24" text-anchor="middle" fill="#fce7ca" font-size="8.2" font-weight="300" font-family="'BusanDandiGothic', sans-serif">무슨 향일까?</text>
+                  <!-- 전시 4-1: 작가의 겨울 (우상단 방) -->
+                  <g class="map-zone-hit" transform="translate(172, 38)" data-map-zone="artistwinter" role="button" tabindex="0" aria-label="작가의 겨울 구역 보기">
+                    <rect width="60" height="24" rx="5" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1" />
+                    <text x="30" y="15.2" text-anchor="middle" fill="#fce7ca" font-size="8.4" font-weight="300" font-family="'BusanDandiGothic', sans-serif">작가의 겨울</text>
                   </g>
 
-                  <!-- 전시 4-2: 작가의 겨울 (우하단 방) -->
-                  <g class="map-zone-hit" transform="translate(220, 134)" data-map-zone="artistwinter" role="button" tabindex="0" aria-label="작가의 겨울 구역 보기">
-                    <rect width="54" height="22" rx="4" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1" />
-                    <text x="27" y="14.5" text-anchor="middle" fill="#fce7ca" font-size="8.6" font-weight="300" font-family="'BusanDandiGothic', sans-serif">작가의 겨울</text>
+                  <!-- 전시 4-2: 나의 겨울은 무슨 향일까? (우하단 방) -->
+                  <g class="map-zone-hit" transform="translate(219, 132)" data-map-zone="myscent" role="button" tabindex="0" aria-label="나의 겨울은 무슨 향일까? 구역 보기">
+                    <rect width="56" height="30" rx="5" fill="rgba(124,58,79,0.5)" stroke="#fce7ca" stroke-width="1" />
+                    <text x="28" y="13.5" text-anchor="middle" fill="#fce7ca" font-size="7.8" font-weight="300" font-family="'BusanDandiGothic', sans-serif">나의 겨울은</text>
+                    <text x="28" y="23.5" text-anchor="middle" fill="#fce7ca" font-size="7.8" font-weight="300" font-family="'BusanDandiGothic', sans-serif">무슨 향일까?</text>
                   </g>
                 </svg>
               </div>
@@ -518,6 +532,53 @@
                 <p class="scent-closing">
                   입구에서 받은 시향지에서 겨울의 포근함과 맑은 공기를 직접 맡아 보세요.
                 </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               SLIDE 11: 관람 안내
+          ============================================================ -->
+          <section class="slide slide--cream slide--info" id="sec-info" data-title="관람 안내" aria-label="11 관람 안내">
+            <div class="slide-frame slide-frame--burgundy slide-frame--info">
+              <div class="info-grid">
+                <div class="info-primary">
+                  <header class="info-head">
+                    <p class="info-kicker">VISITOR GUIDE</p>
+                    <h2 class="serif-title serif-title--burgundy" id="infoSectionTitle">관람 안내</h2>
+                  </header>
+
+                  <div class="info-facts">
+                    <div class="info-fact info-fact--period">
+                      <span class="info-label" data-info-label="period">기간</span>
+                      <p class="info-value" data-info-value="period">2026. 12. 23 (수) — 12. 28 (월)</p>
+                    </div>
+                    <div class="info-fact">
+                      <span class="info-label" data-info-label="hours">관람 시간</span>
+                      <p class="info-value" data-info-value="hours">10:00 — 18:00</p>
+                    </div>
+                    <div class="info-fact">
+                      <span class="info-label" data-info-label="admission">관람료</span>
+                      <p class="info-value" data-info-value="admission">무료</p>
+                    </div>
+                  </div>
+                </div>
+
+                <aside class="info-venue-card" aria-label="전시장 위치 안내">
+                  <p class="info-venue-kicker" data-info-label="venue">VENUE · 오시는 길</p>
+                  <p class="info-venue-name" data-info-value="venue">언더스탠드에비뉴 아트스탠드</p>
+                  <p class="info-address" id="infoAddress">서울 성동구 왕십리로 63</p>
+                  <div class="info-actions">
+                    <a
+                      class="info-btn info-btn--primary"
+                      id="infoMapBtn"
+                      href="https://map.naver.com/p/search/%EC%96%B8%EB%8D%94%EC%8A%A4%ED%83%A0%EB%93%9C%EC%97%90%EB%B9%84%EB%89%B4%20%EC%95%84%ED%8A%B8%EC%8A%A4%ED%83%A0%EB%93%9C"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    ><span class="info-btn-text">네이버 지도</span><span class="info-btn-arrow" aria-hidden="true">↗</span></a>
+                    <button class="info-btn info-btn--outline" id="infoCopyBtn" type="button">주소 복사</button>
+                  </div>
+                </aside>
               </div>
             </div>
           </section>

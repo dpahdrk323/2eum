@@ -466,7 +466,7 @@
   // Subtle PC scroll-reveal & artist portrait pop-up
   const revealTargets = Array.from(
     document.querySelectorAll(
-      '.slide--preface .slide-frame, .slide--map .slide-frame, .slide--artist .slide-frame, .slide--program .slide-frame, .slide--partner .slide-frame, .slide--scents .slide-frame, .slide--credits .slide-frame'
+      '.slide--preface .slide-frame, .slide--map .slide-frame, .slide--artist .slide-frame, .slide--program .slide-frame, .slide--partner .slide-frame, .slide--scents .slide-frame, .slide--info .slide-frame, .slide--credits .slide-frame'
     )
   );
 
@@ -655,6 +655,29 @@
     setText('.slide--scents .serif-title', dict.html.scentTitle);
     setHtml('.slide--scents .scent-body', dict.html.scentBody);
 
+    // Visitor Information
+    if (dict.html.info) {
+      const info = dict.html.info;
+      setText('#infoSectionTitle', info.title);
+      Object.entries(info.labels).forEach(([k, v]) => {
+        setText(`[data-info-label="${k}"]`, v);
+      });
+      Object.entries(info.values).forEach(([k, v]) => {
+        setText(`[data-info-value="${k}"]`, v);
+      });
+      setText('#infoAddress', info.address);
+      setText('#infoMapBtn .info-btn-text', info.mapBtn);
+      const copyBtn = document.getElementById('infoCopyBtn');
+      if (copyBtn) {
+        copyBtn.dataset.copyLabel = info.copyBtn;
+        copyBtn.dataset.copiedLabel = info.copiedBtn;
+        copyBtn.dataset.copyAddress = info.address;
+        if (!copyBtn.classList.contains('is-copied')) {
+          copyBtn.textContent = info.copyBtn;
+        }
+      }
+    }
+
     // Credits
     setHtml('.credit-intro', dict.html.creditIntro);
     const creditLabels = Array.from(document.querySelectorAll('#sec-credits .credit-label'));
@@ -695,5 +718,91 @@
   const initialLang = detectInitialLang();
   if (initialLang !== 'ko') {
     applyLanguage(initialLang, { persist: false });
+  }
+
+  // Copy venue address button
+  const infoCopyBtn = document.getElementById('infoCopyBtn');
+  if (infoCopyBtn) {
+    let copyResetTimer = null;
+    infoCopyBtn.addEventListener('click', async () => {
+      const addr = infoCopyBtn.dataset.copyAddress || document.getElementById('infoAddress')?.textContent?.trim() || '서울 성동구 왕십리로 63';
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(addr);
+          ok = true;
+        } catch {}
+      }
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = addr;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); ok = true; } catch {}
+        document.body.removeChild(ta);
+      }
+      if (ok) {
+        infoCopyBtn.classList.add('is-copied');
+        infoCopyBtn.textContent = infoCopyBtn.dataset.copiedLabel || '주소 복사됨 ✓';
+        clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          infoCopyBtn.classList.remove('is-copied');
+          infoCopyBtn.textContent = infoCopyBtn.dataset.copyLabel || '주소 복사';
+        }, 2000);
+      }
+    });
+  }
+
+  // ============================================================
+  // COVER LIVE EFFECTS: STAR ALIGNMENT
+  // ============================================================
+  const coverScene = document.getElementById('coverScene');
+  const coverBg = document.getElementById('coverBg');
+
+  if (coverScene && coverBg) {
+    // Painted star center in cover-bg.webp (1600x2238)
+    const STAR_NORM_X = 0.582;
+    const STAR_NORM_Y = 0.068;
+
+    function parseObjectPositionPercent(value, fallback) {
+      if (!value) return fallback;
+      const num = parseFloat(value);
+      return Number.isFinite(num) ? num / 100 : fallback;
+    }
+
+    function syncCoverStarPosition() {
+      const boxW = coverBg.clientWidth;
+      const boxH = coverBg.clientHeight;
+      if (!boxW || !boxH) return;
+
+      const natW = coverBg.naturalWidth || 1600;
+      const natH = coverBg.naturalHeight || 2238;
+      const scale = Math.max(boxW / natW, boxH / natH);
+      const renderedW = natW * scale;
+      const renderedH = natH * scale;
+
+      const objPos = window.getComputedStyle(coverBg).objectPosition.split(/\s+/);
+      const posX = parseObjectPositionPercent(objPos[0], 0.56);
+      const posY = parseObjectPositionPercent(objPos[1], 0.22);
+
+      const offsetX = (boxW - renderedW) * posX;
+      const offsetY = (boxH - renderedH) * posY;
+
+      const starPxX = offsetX + renderedW * STAR_NORM_X;
+      const starPxY = offsetY + renderedH * STAR_NORM_Y;
+
+      coverScene.style.setProperty('--star-x', `${(starPxX / boxW) * 100}%`);
+      coverScene.style.setProperty('--star-y', `${(starPxY / boxH) * 100}%`);
+    }
+
+    syncCoverStarPosition();
+    if (!coverBg.complete) {
+      coverBg.addEventListener('load', syncCoverStarPosition, { once: true });
+    }
+    window.addEventListener('resize', syncCoverStarPosition);
+    mobileQuery.addEventListener('change', syncCoverStarPosition);
   }
 })();

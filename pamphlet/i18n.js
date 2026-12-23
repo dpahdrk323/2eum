@@ -8,6 +8,7 @@
         'sec-artists': '참여 작가',
         'sec-programs': '체험형 프로그램',
         'sec-partner': '협력',
+        'sec-info': '관람 안내',
         'sec-credits': '크레딧',
       },
       slideTitles: [
@@ -21,6 +22,7 @@
         '체험형 프로그램',
         '협력사 | 아로마무드',
         '협력사 | 아로마무드',
+        '관람 안내',
         '크레딧',
       ],
       ui: {
@@ -191,6 +193,25 @@
         creditPartnerText: '제품기획팀 A2OB',
         creditMusic: '서준혁, 최원석',
         creditInteractive: '최원석',
+        info: {
+          title: '관람 안내',
+          labels: {
+            period: '기간',
+            hours: '관람 시간',
+            admission: '관람료',
+            venue: 'VENUE · 오시는 길',
+          },
+          values: {
+            period: '2026. 12. 23 (수) — 12. 28 (월)',
+            hours: '10:00 — 18:00',
+            admission: '무료',
+            venue: '언더스탠드에비뉴 아트스탠드',
+          },
+          address: '서울 성동구 왕십리로 63',
+          mapBtn: '네이버 지도',
+          copyBtn: '주소 복사',
+          copiedBtn: '복사 완료 ✓',
+        },
       },
     },
 
@@ -202,6 +223,7 @@
         'sec-artists': 'Artists',
         'sec-programs': 'Programs',
         'sec-partner': 'Partner',
+        'sec-info': 'Visit',
         'sec-credits': 'Credits',
       },
       slideTitles: [
@@ -215,6 +237,7 @@
         'Interactive Programs',
         'Partner | Aroma Mood',
         'Capturing the Scents',
+        'Visitor Info',
         'Credits',
       ],
       ui: {
@@ -385,6 +408,25 @@
         creditPartnerText: 'A2OB',
         creditMusic: 'Seo Jun-hyeok, Choi Won-seok',
         creditInteractive: 'Choi Won-seok',
+        info: {
+          title: 'Visitor Information',
+          labels: {
+            period: 'Period',
+            hours: 'Hours',
+            admission: 'Admission',
+            venue: 'VENUE · LOCATION',
+          },
+          values: {
+            period: 'Dec 23 (Wed) — Dec 28 (Mon), 2026',
+            hours: '10:00 — 18:00',
+            admission: 'Free',
+            venue: 'Under Stand Avenue, Art Stand',
+          },
+          address: '63 Wangsimni-ro, Seongdong-gu, Seoul',
+          mapBtn: 'Naver Map',
+          copyBtn: 'Copy Address',
+          copiedBtn: 'Copied ✓',
+        },
       },
     },
   };
